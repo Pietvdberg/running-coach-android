@@ -17,7 +17,7 @@ The original local Markdown tracker proposal was accepted before the owner expli
 
 The setup uses the official OpenSpec CLI to check the resolved project root, inspect artifact instructions/status and validate the planning artifacts. GitHub Actions repeats strict OpenSpec validation for pushes and pull requests with the same pinned CLI version.
 
-No Android application code, runner database or APK exists at this stage. All tasks in the initial change remain unchecked. Source material from Zoned is selected conceptually but is not yet imported; pinning and source conformance verification are explicit implementation tasks.
+At initial setup there was no Android application code, runner database or APK. Current progress is recorded in the OpenSpec tasks and `verification.md`. Pinning and source conformance verification are explicit implementation tasks.
 
 ## Agent workflow
 

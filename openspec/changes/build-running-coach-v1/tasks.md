@@ -1,13 +1,13 @@
 # Tasks
 
-All tasks below are implementation work and are intentionally unchecked. Planning artifact completion does not mean the app is implemented. Refer to the five capability specifications for behavioural contracts and to the design for architecture and trade-offs.
+Checkboxes record verified implementation progress. Planning artifact completion does not mean the app is implemented. Refer to the five capability specifications for behavioural contracts and to the design for architecture and trade-offs.
 
 ## 1. Runnable local foundation
 
 - [ ] 1.1 Scaffold a native Kotlin Android application with pinned compatible build/UI dependencies and a Gradle wrapper; verify a clean checkout can assemble a debug APK and record the toolchain requirements.
-- [ ] 1.2 Introduce the application workflow boundary with a controlled clock, persistence adapter and reminder adapter; verify a synthetic configure/read/restart workflow persists state through that boundary.
-- [ ] 1.3 Add goal entry for 5 km, 10 km and half marathon with target duration and optional deadline; verify invalid inputs and precise half-marathon storage through workflow scenarios.
-- [ ] 1.4 Add optional performance baselines, weekly volume and availability/session limits; verify omitted measurements remain unknown and full-session limits survive restart.
+- [x] 1.2 Introduce the application workflow boundary with a controlled clock, persistence adapter and reminder adapter; verify a synthetic configure/read/restart workflow persists state through that boundary.
+- [x] 1.3 Add goal entry for 5 km, 10 km and half marathon with target duration and optional deadline; verify invalid inputs and precise half-marathon storage through workflow scenarios.
+- [x] 1.4 Add optional performance baselines, weekly volume and availability/session limits; verify omitted measurements remain unknown and full-session limits survive restart.
 - [ ] 1.5 Document the runnable foundation and its verification commands; verify the commands work from a clean checkout and keep any sample data synthetic.
 
 ## 2. Bounded Zoned integration and initial planning

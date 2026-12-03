@@ -2,7 +2,7 @@
 
 An offline Android running coach for goals at **5 km, 10 km, and half marathon**. Plans begin with Zoned training material and adapt to the runner's availability, reported performance, overall session RPE, and contextual feedback.
 
-**Project state:** specification and OpenSpec planning are complete; the Android application has not been implemented. There is no APK yet.
+**Project state:** implementation has started. The first native Android increment supports goal entry, training availability, optional baseline performances and transactional on-device persistence. Its debug APK installs and launches in Waydroid. Plan generation, adaptation, reporting, reminders and manual backups remain tracked implementation work; this is not yet a complete training coach.
 
 ## Product
 

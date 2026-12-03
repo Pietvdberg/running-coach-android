@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "io.github.pietvdberg.runningcoach"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "io.github.pietvdberg.runningcoach"
         minSdk = 26

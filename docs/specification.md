@@ -1,6 +1,6 @@
 # Personal Running Coach — Android v1 Specification
 
-Status: Confirmed product scope, provisional training rules, primary test boundary, and agent setup. Published project specification; Android implementation has not started. The active OpenSpec change contains the implementation contracts and unchecked tasks.
+Status: Confirmed product scope, provisional training rules, primary test boundary, and agent setup. The active OpenSpec change contains implementation contracts and verified task progress; this document preserves the specification baseline.
 
 Date: 3 December 2026.
 
@@ -286,4 +286,4 @@ The links above identify research sources, not a pinned dependency version. Reco
 - The owner subsequently confirmed the workflow-level test boundary and agent setup, and requested OpenSpec with a public GitHub repository.
 - GitHub Issues in `Pietvdberg/running-coach-android` replaces the initially proposed local Markdown issue queue. Use the default triage vocabulary; publish the specification issue as `ready-for-agent`.
 - This document preserves the complete planning specification and labels engineering proposals separately from confirmed product decisions. OpenSpec change specifications formalize the behaviour for implementation; completed changes become main specifications through archiving.
-- No Android application implementation has started. Generated OpenSpec workflows, repository instructions and planning artifacts are tooling and documentation, not a working app.
+- At specification publication, Android implementation had not started. Current implementation progress is recorded in the active OpenSpec tasks and verification evidence.

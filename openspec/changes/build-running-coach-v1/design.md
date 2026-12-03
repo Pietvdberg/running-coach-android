@@ -2,7 +2,7 @@
 
 ## Context
 
-See the proposal for motivation and the five capability specifications for behavioural contracts. The repository currently contains documentation and OpenSpec tooling, with no Android code or existing test architecture. The owner confirmed a single principal workflow test boundary, phone-only data, a public development repository and private APK distribution.
+See the proposal for motivation and the five capability specifications for behavioural contracts. At design time the repository contained documentation and OpenSpec tooling, with no Android code or existing test architecture. The owner confirmed a single principal workflow test boundary, phone-only data, a public development repository and private APK distribution.
 
 The interview specification is preserved in `docs/specification.md`; accepted decisions and superseded proposals are in `docs/decisions.md`. Numerical training thresholds are provisional policy, not validated coaching conclusions. This design makes technical choices without changing those contracts.
 
