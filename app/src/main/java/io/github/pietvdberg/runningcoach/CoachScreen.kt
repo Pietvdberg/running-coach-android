@@ -88,11 +88,11 @@ private fun dayName(day: Int): String = DayOfWeek.of(day).getDisplayName(TextSty
 @Composable
 private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) {
     var selected by rememberSaveable { mutableStateOf(profile?.availableMinutes?.keys?.toList() ?: listOf(2, 4, 7)) }
-    var limits by remember { mutableStateOf((1..7).associateWith { (profile?.availableMinutes?.get(it) ?: if (it == 7) 60 else 45).toString() }) }
+    var limits by rememberSaveable { mutableStateOf((1..7).associateWith { (profile?.availableMinutes?.get(it) ?: if (it == 7) 60 else 45).toString() }) }
     var longRun by rememberSaveable { mutableIntStateOf(profile?.longRunDay ?: 7) }
     var weekly by rememberSaveable { mutableStateOf(profile?.weeklyKm?.toString().orEmpty()) }
-    var performances by remember {
-        mutableStateOf(listOf(1000, 5000, 10000).associateWith { metres ->
+    var performances by rememberSaveable {
+        mutableStateOf(SUPPORTED_PERFORMANCE_METRES.associateWith { metres ->
             profile?.performances?.find { it.distanceMetres == metres }?.let {
                 "%d:%02d".format(it.elapsedSeconds / 60, it.elapsedSeconds % 60)
             }.orEmpty()
@@ -109,7 +109,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
             Text(dayName(day), modifier = Modifier.width(36.dp).padding(top = 16.dp))
             OutlinedTextField(
                 limits.getValue(day), { limits = limits + (day to it) },
-                label = { Text("Max minutes") }, singleLine = true, enabled = day in selected,
+                label = { Text("${dayName(day)} max minutes") }, singleLine = true, enabled = day in selected,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f)
             )
             Column {
@@ -126,7 +126,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
     )
     Text("Current performance (optional)", style = MaterialTheme.typography.titleMedium)
     Text("Enter a finishing time in minutes or mm:ss. Leave all blank to start with a beginner pathway.")
-    listOf(1000, 5000, 10000).forEach { metres ->
+    SUPPORTED_PERFORMANCE_METRES.forEach { metres ->
         OutlinedTextField(
             performances.getValue(metres), { performances = performances + (metres to it) },
             label = { Text("${metres / 1000} km finishing time") }, singleLine = true,

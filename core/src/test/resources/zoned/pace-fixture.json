@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "498938d4c01ecf8af487436761bfaed7edfe4371",
+  "input": {
+    "distanceKm": 5,
+    "minutes": 25,
+    "enduranceIndex": 6.5
+  },
+  "vma": 13.082480675539028,
+  "paces": {
+    "E": {
+      "min": 6.03,
+      "max": 7.06
+    },
+    "T": {
+      "min": 5.1,
+      "max": 5.33
+    },
+    "I": {
+      "min": 4.59,
+      "max": 4.83
+    },
+    "R": {
+      "min": 4.25,
+      "max": 4.41
+    },
+    "M": {
+      "min": 5.84,
+      "max": 6.07
+    },
+    "vma": 13.082480675539028
+  }
+}

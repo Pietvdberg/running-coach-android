@@ -6,6 +6,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.serialization.json.*
 
 class TrainingCoachTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-07T08:00:00Z"), ZoneOffset.UTC)
@@ -39,5 +40,23 @@ class TrainingCoachTest {
         assertTrue(profile.performances.isEmpty())
         assertEquals(45, profile.availableMinutes[4])
         assertEquals(7, profile.longRunDay)
+    }
+
+    @Test fun `current fitness paces conform to the pinned Zoned reference`() {
+        val coach = TrainingCoach(FileStateStore(Files.createTempDirectory("coach-test").resolve("state.json")), clock)
+        coach.saveProfile(RunnerProfile(
+            availableMinutes = mapOf(2 to 45, 4 to 45, 7 to 60), longRunDay = 7,
+            weeklyKm = 20.0, performances = listOf(Performance(5000, 1500))
+        ))
+        coach.saveGoal(Goal(GoalDistance.TEN_K, 2700))
+        val reference = Json.parseToJsonElement(javaClass.getResource("/zoned/pace-fixture.json")!!.readText()).jsonObject
+        val paces = coach.trainingPaces()!!
+        assertEquals(reference.getValue("vma").jsonPrimitive.double, paces.estimatedVma, 0.000001)
+        mapOf("E" to paces.easy, "M" to paces.marathon, "T" to paces.threshold,
+            "I" to paces.interval, "R" to paces.repetition).forEach { (intensity, actual) ->
+            val expected = reference.getValue("paces").jsonObject.getValue(intensity).jsonObject
+            assertEquals(expected.getValue("min").jsonPrimitive.double, actual.fasterMinutesPerKm, 0.000001)
+            assertEquals(expected.getValue("max").jsonPrimitive.double, actual.slowerMinutesPerKm, 0.000001)
+        }
     }
 }

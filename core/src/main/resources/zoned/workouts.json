@@ -1,0 +1,844 @@
+{
+  "sourceCommit": "498938d4c01ecf8af487436761bfaed7edfe4371",
+  "attribution": "Zoned (https://zoned.run)",
+  "license": "CC BY 4.0",
+  "templates": [
+    {
+      "id": "REC-001",
+      "name": "Footing récupération",
+      "nameEn": "Recovery Jog",
+      "description": "Footing très lent en Zone 1 pour favoriser la récupération active. Rythme conversationnel facile, respiration nasale possible.",
+      "descriptionEn": "Very slow jog in Zone 1 to promote active recovery. Easy conversational pace, nasal breathing should be possible.",
+      "category": "recovery",
+      "sessionType": "recovery",
+      "targetSystem": "aerobic_base",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 25,
+        "max": 35
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": true
+      },
+      "warmupTemplate": [],
+      "mainSetTemplate": [
+        {
+          "description": "Footing très lent en Z1",
+          "descriptionEn": "Very slow jog in Z1",
+          "durationMin": 30,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "segment",
+          "description": "Footing très lent en Z1",
+          "descriptionEn": "Very slow jog in Z1",
+          "durationSec": 1800,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "cooldownTemplate": [],
+      "coachingTips": [
+        "Courez suffisamment lentement pour pouvoir tenir une conversation complète",
+        "Si vous ne pouvez pas respirer par le nez, ralentissez",
+        "Privilégiez un terrain plat et souple"
+      ],
+      "coachingTipsEn": [
+        "Run slowly enough to hold a full conversation",
+        "If you can't breathe through your nose, slow down",
+        "Choose flat and soft terrain"
+      ],
+      "commonMistakes": [
+        "Courir trop vite - c'est la séance la plus facile de la semaine",
+        "Sauter cette séance alors qu'elle est cruciale pour la récupération"
+      ],
+      "commonMistakesEn": [
+        "Running too fast - this is the easiest session of the week",
+        "Skipping this session when it's crucial for recovery"
+      ],
+      "variationIds": [
+        "REC-002"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "base",
+          "build",
+          "peak",
+          "taper",
+          "recovery"
+        ],
+        "weekPositions": [
+          "early",
+          "late"
+        ],
+        "relativeLoad": "light",
+        "tags": [
+          "recovery",
+          "easy"
+        ],
+        "priorityScore": 90
+      },
+      "weeklyFrequencyMax": 4,
+      "minimumRecoveryDays": 1
+    },
+    {
+      "id": "REC-002",
+      "name": "Récup marche-course",
+      "nameEn": "Walk-Run Recovery",
+      "description": "Alternance marche rapide et footing très léger. Idéal pour les débutants ou après une course/compétition.",
+      "descriptionEn": "Alternating brisk walking and very light jogging. Ideal for beginners or after a race/competition.",
+      "category": "recovery",
+      "sessionType": "recovery",
+      "targetSystem": "aerobic_base",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 25,
+        "max": 35
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": true
+      },
+      "warmupTemplate": [
+        {
+          "description": "Marche rapide",
+          "descriptionEn": "Brisk walking",
+          "durationMin": 5
+        }
+      ],
+      "warmupStructure": [
+        {
+          "kind": "segment",
+          "description": "Marche rapide",
+          "descriptionEn": "Brisk walking",
+          "durationSec": 300,
+          "role": "effort"
+        }
+      ],
+      "mainSetTemplate": [
+        {
+          "description": "Alternance 3min footing Z1 / 2min marche",
+          "descriptionEn": "Alternating 3min Z1 jog / 2min walk",
+          "durationMin": 20,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "segment",
+          "description": "Alternance 3min footing Z1 / 2min marche",
+          "descriptionEn": "Alternating 3min Z1 jog / 2min walk",
+          "durationSec": 1200,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "cooldownTemplate": [
+        {
+          "description": "Marche tranquille",
+          "descriptionEn": "Easy walking",
+          "durationMin": 5
+        }
+      ],
+      "cooldownStructure": [
+        {
+          "kind": "segment",
+          "description": "Marche tranquille",
+          "descriptionEn": "Easy walking",
+          "durationSec": 300,
+          "role": "effort"
+        }
+      ],
+      "coachingTips": [
+        "Ne culpabilisez pas de marcher, c'est le but",
+        "Idéal le surlendemain d'une compétition",
+        "Écoutez votre corps"
+      ],
+      "coachingTipsEn": [
+        "Don't feel guilty about walking, that's the point",
+        "Ideal two days after a competition",
+        "Listen to your body"
+      ],
+      "commonMistakes": [
+        "Transformer les phases de course en vrai footing",
+        "Ignorer les signaux de fatigue"
+      ],
+      "commonMistakesEn": [
+        "Turning running phases into actual jogging",
+        "Ignoring fatigue signals"
+      ],
+      "variationIds": [
+        "REC-001",
+        "REC-003"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "base",
+          "taper",
+          "recovery"
+        ],
+        "weekPositions": [
+          "early"
+        ],
+        "relativeLoad": "light",
+        "tags": [
+          "recovery",
+          "beginner",
+          "post-race",
+          "walk-run"
+        ],
+        "priorityScore": 85
+      },
+      "weeklyFrequencyMax": 4,
+      "minimumRecoveryDays": 1
+    },
+    {
+      "id": "END-013",
+      "name": "Footing de maintien",
+      "nameEn": "Maintenance Jog",
+      "description": "Footing court et facile en Z2 pour les phases de taper et récupération. Maintient la forme sans accumuler de fatigue.",
+      "descriptionEn": "Short and easy Z2 jog for taper and recovery phases. Maintains fitness without accumulating fatigue.",
+      "category": "endurance",
+      "sessionType": "endurance",
+      "targetSystem": "aerobic_base",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 30,
+        "max": 40
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": true
+      },
+      "warmupTemplate": [
+        {
+          "description": "Marche rapide puis footing très lent",
+          "descriptionEn": "Brisk walking then very slow jog",
+          "durationMin": 5,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "warmupStructure": [
+        {
+          "kind": "segment",
+          "description": "Marche rapide puis footing très lent",
+          "descriptionEn": "Brisk walking then very slow jog",
+          "durationSec": 300,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "mainSetTemplate": [
+        {
+          "description": "Footing continu en Z2 bas",
+          "descriptionEn": "Continuous jog in low Z2",
+          "durationMin": 25,
+          "zone": "Z2",
+          "intensityType": "E"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "segment",
+          "description": "Footing continu en Z2 bas",
+          "descriptionEn": "Continuous jog in low Z2",
+          "durationSec": 1500,
+          "zone": "Z2",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "cooldownTemplate": [
+        {
+          "description": "Retour au calme et étirements légers",
+          "descriptionEn": "Cool-down and light stretching",
+          "durationMin": 5,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "cooldownStructure": [
+        {
+          "kind": "segment",
+          "description": "Retour au calme et étirements légers",
+          "descriptionEn": "Cool-down and light stretching",
+          "durationSec": 300,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "coachingTips": [
+        "Séance volontairement courte pour préserver la fraîcheur",
+        "Idéal en semaine de taper ou après un bloc intense",
+        "Ne cherchez pas à progresser, juste à maintenir"
+      ],
+      "coachingTipsEn": [
+        "Deliberately short session to preserve freshness",
+        "Ideal during taper week or after an intense block",
+        "Don't seek to improve, just maintain"
+      ],
+      "commonMistakes": [
+        "Vouloir allonger la sortie par culpabilité",
+        "Courir trop vite pour une séance de maintien"
+      ],
+      "commonMistakesEn": [
+        "Wanting to extend the run out of guilt",
+        "Running too fast for a maintenance session"
+      ],
+      "variationIds": [
+        "END-001",
+        "END-008"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "taper",
+          "recovery",
+          "base"
+        ],
+        "weekPositions": [
+          "early",
+          "mid",
+          "late"
+        ],
+        "relativeLoad": "light",
+        "tags": [
+          "easy",
+          "maintenance",
+          "taper"
+        ],
+        "priorityScore": 70
+      },
+      "weeklyFrequencyMax": 3,
+      "minimumRecoveryDays": 1
+    },
+    {
+      "id": "LR-013",
+      "name": "Sortie longue débutant",
+      "nameEn": "Beginner Long Run",
+      "description": "Sortie longue accessible pour les débutants. 50 à 60 minutes en Z2 continue pour construire progressivement la base aérobie.",
+      "descriptionEn": "Accessible long run for beginners. 50 to 60 minutes of continuous Z2 to progressively build aerobic base.",
+      "category": "long_run",
+      "sessionType": "long_run",
+      "targetSystem": "aerobic_base",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 60,
+        "max": 70
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": true
+      },
+      "warmupTemplate": [
+        {
+          "description": "Marche rapide puis footing très lent",
+          "descriptionEn": "Brisk walk then very slow jog",
+          "durationMin": 10,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "warmupStructure": [
+        {
+          "kind": "segment",
+          "description": "Marche rapide puis footing très lent",
+          "descriptionEn": "Brisk walk then very slow jog",
+          "durationSec": 600,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "mainSetTemplate": [
+        {
+          "description": "Course continue en Z2, pauses marche si nécessaire",
+          "descriptionEn": "Continuous Z2 run, walk breaks if needed",
+          "durationMin": 45,
+          "zone": "Z2",
+          "intensityType": "E"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "segment",
+          "description": "Course continue en Z2, pauses marche si nécessaire",
+          "descriptionEn": "Continuous Z2 run, walk breaks if needed",
+          "durationSec": 2700,
+          "zone": "Z2",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "cooldownTemplate": [
+        {
+          "description": "Retour au calme et étirements",
+          "descriptionEn": "Cool-down and stretching",
+          "durationMin": 10,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "cooldownStructure": [
+        {
+          "kind": "segment",
+          "description": "Retour au calme et étirements",
+          "descriptionEn": "Cool-down and stretching",
+          "durationSec": 600,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "coachingTips": [
+        "L'objectif est la durée, pas la vitesse",
+        "Marchez si vous en avez besoin, c'est normal",
+        "Augmentez de 5 à 10 minutes par semaine",
+        "Emportez de l'eau si > 45 minutes"
+      ],
+      "coachingTipsEn": [
+        "The goal is duration, not speed",
+        "Walk if you need to, it's normal",
+        "Increase by 5 to 10 minutes per week",
+        "Bring water if > 45 minutes"
+      ],
+      "commonMistakes": [
+        "Vouloir aller trop vite dès le début",
+        "Augmenter la durée de plus de 10% par semaine"
+      ],
+      "commonMistakesEn": [
+        "Trying to go too fast from the start",
+        "Increasing duration by more than 10% per week"
+      ],
+      "variationIds": [
+        "SL-003",
+        "SL-008"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "base",
+          "build",
+          "peak"
+        ],
+        "weekPositions": [
+          "late"
+        ],
+        "relativeLoad": "moderate",
+        "tags": [
+          "progressive",
+          "aerobic"
+        ],
+        "priorityScore": 75
+      },
+      "weeklyFrequencyMax": 1,
+      "minimumRecoveryDays": 2
+    },
+    {
+      "id": "LR-014",
+      "name": "Sortie longue courte",
+      "nameEn": "Short Long Run",
+      "description": "Version réduite de la sortie longue pour les semaines de taper ou de récupération. 40 à 50 minutes en Z2.",
+      "descriptionEn": "Reduced version of the long run for taper or recovery weeks. 40 to 50 minutes in Z2.",
+      "category": "long_run",
+      "sessionType": "long_run",
+      "targetSystem": "aerobic_base",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 40,
+        "max": 50
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": true
+      },
+      "warmupTemplate": [
+        {
+          "description": "Départ très progressif",
+          "descriptionEn": "Very gradual start",
+          "durationMin": 5,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "warmupStructure": [
+        {
+          "kind": "segment",
+          "description": "Départ très progressif",
+          "descriptionEn": "Very gradual start",
+          "durationSec": 300,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "mainSetTemplate": [
+        {
+          "description": "Course continue en Z2 confortable",
+          "descriptionEn": "Comfortable continuous Z2 run",
+          "durationMin": 35,
+          "zone": "Z2",
+          "intensityType": "E"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "segment",
+          "description": "Course continue en Z2 confortable",
+          "descriptionEn": "Comfortable continuous Z2 run",
+          "durationSec": 2100,
+          "zone": "Z2",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "cooldownTemplate": [
+        {
+          "description": "Retour au calme et étirements",
+          "descriptionEn": "Cool-down and stretching",
+          "durationMin": 5,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "cooldownStructure": [
+        {
+          "kind": "segment",
+          "description": "Retour au calme et étirements",
+          "descriptionEn": "Cool-down and stretching",
+          "durationSec": 300,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "coachingTips": [
+        "Sortie longue allégée pour garder le rythme",
+        "Parfait pour les semaines de charge réduite",
+        "Ne compensez pas en courant plus vite",
+        "Terminez en vous sentant frais"
+      ],
+      "coachingTipsEn": [
+        "Lighter long run to maintain rhythm",
+        "Perfect for reduced-load weeks",
+        "Don't compensate by running faster",
+        "Finish feeling fresh"
+      ],
+      "commonMistakes": [
+        "Vouloir compenser la durée réduite par plus de vitesse",
+        "Confondre avec un footing classique (la SL courte reste un effort mental)"
+      ],
+      "commonMistakesEn": [
+        "Wanting to compensate for reduced duration with more speed",
+        "Confusing with a regular jog (the short long run is still a mental effort)"
+      ],
+      "variationIds": [
+        "SL-003",
+        "SL-012"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "taper",
+          "peak",
+          "recovery"
+        ],
+        "weekPositions": [
+          "late"
+        ],
+        "relativeLoad": "moderate",
+        "tags": [
+          "taper",
+          "short"
+        ],
+        "priorityScore": 70
+      },
+      "weeklyFrequencyMax": 1,
+      "minimumRecoveryDays": 2
+    },
+    {
+      "id": "FAR-010",
+      "name": "Fartlek découverte",
+      "nameEn": "Introduction Fartlek",
+      "description": "Fartlek accessible pour les débutants. Huit courtes accélérations de 30 secondes avec récupération généreuse. Jeu de vitesse ludique.",
+      "descriptionEn": "Accessible fartlek for beginners. Eight short 30-second accelerations with generous recovery. Fun speed play.",
+      "category": "fartlek",
+      "sessionType": "fartlek",
+      "targetSystem": "aerobic_power",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 35,
+        "max": 45
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": false
+      },
+      "warmupTemplate": [
+        {
+          "description": "Footing lent progressif",
+          "descriptionEn": "Slow progressive jog",
+          "durationMin": 10,
+          "zone": "Z1-Z2",
+          "intensityType": "E"
+        },
+        {
+          "description": "Étirements dynamiques",
+          "descriptionEn": "Dynamic stretches",
+          "durationMin": 5
+        }
+      ],
+      "warmupStructure": [
+        {
+          "kind": "segment",
+          "description": "Footing lent progressif",
+          "descriptionEn": "Slow progressive jog",
+          "durationSec": 600,
+          "zone": "Z1-Z2",
+          "intensityType": "E",
+          "role": "effort"
+        },
+        {
+          "kind": "segment",
+          "description": "Étirements dynamiques",
+          "descriptionEn": "Dynamic stretches",
+          "durationSec": 300,
+          "role": "effort"
+        }
+      ],
+      "mainSetTemplate": [
+        {
+          "description": "8x 30s plus rapide (Z3-Z4) / 90s récup footing facile (Z1-Z2)",
+          "descriptionEn": "8x 30s faster (Z3-Z4) / 90s easy recovery jog (Z1-Z2)",
+          "zone": "Z3-Z4",
+          "repetitions": 8,
+          "recovery": "90s footing Z1-Z2",
+          "recoveryEn": "90s jog Z1-Z2",
+          "intensityType": "T"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "repeat",
+          "count": 8,
+          "unit": "reps",
+          "steps": [
+            {
+              "kind": "segment",
+              "description": "30s plus rapide (Z3-Z4)",
+              "descriptionEn": "30s faster (Z3-Z4)",
+              "durationSec": 30,
+              "zone": "Z3-Z4",
+              "intensityType": "T",
+              "role": "effort"
+            }
+          ],
+          "between": [
+            {
+              "kind": "segment",
+              "description": "90s footing Z1-Z2",
+              "descriptionEn": "90s jog Z1-Z2",
+              "durationSec": 90,
+              "zone": "Z1-Z2",
+              "role": "recovery"
+            }
+          ]
+        }
+      ],
+      "cooldownTemplate": [
+        {
+          "description": "Footing de récupération et étirements",
+          "descriptionEn": "Recovery jog and stretching",
+          "durationMin": 10,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "cooldownStructure": [
+        {
+          "kind": "segment",
+          "description": "Footing de récupération et étirements",
+          "descriptionEn": "Recovery jog and stretching",
+          "durationSec": 600,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "coachingTips": [
+        "Les accélérations sont modérées, pas des sprints",
+        "Utilisez des repères visuels (lampadaires, arbres)",
+        "La récupération de 90s permet de bien récupérer",
+        "Séance amusante pour découvrir le changement de rythme"
+      ],
+      "coachingTipsEn": [
+        "Accelerations are moderate, not sprints",
+        "Use visual landmarks (lampposts, trees)",
+        "The 90s recovery allows full recovery",
+        "Fun session to discover pace changes"
+      ],
+      "commonMistakes": [
+        "Partir en sprint dès la première accélération",
+        "Récupérer en marchant au lieu de trottiner",
+        "Ne pas s'amuser : le fartlek est un jeu de vitesse"
+      ],
+      "commonMistakesEn": [
+        "Sprinting from the first acceleration",
+        "Walking during recovery instead of jogging",
+        "Not having fun: fartlek is speed play"
+      ],
+      "variationIds": [
+        "FAR-001",
+        "FAR-003"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "base",
+          "build"
+        ],
+        "weekPositions": [
+          "mid"
+        ],
+        "relativeLoad": "moderate",
+        "tags": [
+          "speed-play",
+          "introduction"
+        ],
+        "priorityScore": 70
+      },
+      "weeklyFrequencyMax": 2,
+      "minimumRecoveryDays": 2
+    },
+    {
+      "id": "TMP-002",
+      "name": "Tempo court",
+      "nameEn": "Short Tempo",
+      "description": "Version courte du tempo pour débutants ou semaines de récupération. 15 minutes à allure tempo.",
+      "descriptionEn": "Short version of tempo for beginners or recovery weeks. 15 minutes at tempo pace.",
+      "category": "tempo",
+      "sessionType": "tempo",
+      "targetSystem": "aerobic_threshold",
+      "difficulty": "beginner",
+      "typicalDuration": {
+        "min": 35,
+        "max": 45
+      },
+      "environment": {
+        "requiresHills": false,
+        "requiresTrack": false,
+        "prefersFlat": true
+      },
+      "warmupTemplate": [
+        {
+          "description": "Footing progressif",
+          "descriptionEn": "Progressive jog",
+          "durationMin": 15,
+          "zone": "Z1-Z2",
+          "intensityType": "E"
+        }
+      ],
+      "warmupStructure": [
+        {
+          "kind": "segment",
+          "description": "Footing progressif",
+          "descriptionEn": "Progressive jog",
+          "durationSec": 900,
+          "zone": "Z1-Z2",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "mainSetTemplate": [
+        {
+          "description": "Tempo continu",
+          "descriptionEn": "Continuous tempo",
+          "durationMin": 15,
+          "zone": "Z3",
+          "intensityType": "M"
+        }
+      ],
+      "mainSetStructure": [
+        {
+          "kind": "segment",
+          "description": "Tempo continu",
+          "descriptionEn": "Continuous tempo",
+          "durationSec": 900,
+          "zone": "Z3",
+          "intensityType": "M",
+          "role": "effort"
+        }
+      ],
+      "cooldownTemplate": [
+        {
+          "description": "Footing de récupération",
+          "descriptionEn": "Recovery jog",
+          "durationMin": 10,
+          "zone": "Z1",
+          "intensityType": "E"
+        }
+      ],
+      "cooldownStructure": [
+        {
+          "kind": "segment",
+          "description": "Footing de récupération",
+          "descriptionEn": "Recovery jog",
+          "durationSec": 600,
+          "zone": "Z1",
+          "intensityType": "E",
+          "role": "effort"
+        }
+      ],
+      "coachingTips": [
+        "Parfait pour s'initier au tempo",
+        "Concentrez-vous sur les sensations",
+        "Progressez de 2-3 min par semaine"
+      ],
+      "coachingTipsEn": [
+        "Perfect for getting started with tempo",
+        "Focus on how it feels",
+        "Progress by 2-3 min per week"
+      ],
+      "commonMistakes": [
+        "Vouloir allonger trop vite la durée",
+        "Courir en Z4 au lieu de Z3"
+      ],
+      "commonMistakesEn": [
+        "Wanting to extend duration too quickly",
+        "Running in Z4 instead of Z3"
+      ],
+      "variationIds": [
+        "TMP-001"
+      ],
+      "selectionCriteria": {
+        "phases": [
+          "base",
+          "build"
+        ],
+        "weekPositions": [
+          "mid"
+        ],
+        "relativeLoad": "moderate",
+        "tags": [
+          "tempo",
+          "beginner"
+        ],
+        "priorityScore": 75
+      },
+      "weeklyFrequencyMax": 2,
+      "minimumRecoveryDays": 2
+    }
+  ]
+}

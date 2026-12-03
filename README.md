@@ -39,7 +39,7 @@ The initial change is a plan for the whole v1, ordered in increments. Begin with
 
 ## Training sources
 
-[Zoned](https://github.com/alarboulletmarin/zoned) is the selected training foundation. Its code is MIT-licensed; its workout/plan data is CC BY 4.0 with attribution. Pin and record the selected source revision before importing code or data. No Zoned source/data has been imported in this planning-only setup.
+[Zoned](https://github.com/alarboulletmarin/zoned) is the selected training foundation. Its code is MIT-licensed; its workout/plan data is CC BY 4.0 with attribution. The selected workout subset and notices are pinned, and the native pace model matches the source reference fixture. See [integration details](docs/zoned-integration.md); plan generation is still in progress.
 
 The app's adaptation thresholds are provisional prototype rules, not validated coaching thresholds. A block completion date is not a predicted goal-achievement date. See the specification for the complete policy.
 

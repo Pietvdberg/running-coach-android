@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+val SUPPORTED_PERFORMANCE_METRES = listOf(1000, 5000, 10000)
+
 @Serializable
 enum class GoalDistance(val millimetres: Long, val label: String) {
     FIVE_K(5_000_000, "5 km"),
@@ -48,6 +50,9 @@ class TrainingCoach(
 
     @Synchronized fun snapshot(): CoachState = state
 
+    @Synchronized fun trainingPaces(): TrainingPaces? =
+        state.profile?.performances?.maxByOrNull { it.distanceMetres }?.let(ZonedPaces::fromPerformance)
+
     @Synchronized fun saveGoal(goal: Goal) {
         require(goal.targetSeconds > 0) { "Target finishing time must be greater than zero." }
         require(goal.deadline == null || runCatching { LocalDate.parse(goal.deadline) }.isSuccess) {
@@ -65,7 +70,7 @@ class TrainingCoach(
         require(profile.weeklyKm == null || (profile.weeklyKm.isFinite() && profile.weeklyKm >= 0)) {
             "Weekly volume must be a nonnegative distance, or left blank."
         }
-        require(profile.performances.all { it.distanceMetres in setOf(1000, 5000, 10000) && it.elapsedSeconds > 0 }) {
+        require(profile.performances.all { it.distanceMetres in SUPPORTED_PERFORMANCE_METRES && it.elapsedSeconds > 0 }) {
             "Known performance times must be positive times at 1 km, 5 km or 10 km."
         }
         require(profile.performances.map { it.distanceMetres }.distinct().size == profile.performances.size) {

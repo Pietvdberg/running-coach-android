@@ -1,0 +1,15 @@
+Training foundation: Zoned (https://zoned.run)
+Source: https://github.com/alarboulletmarin/zoned
+Revision: 498938d4c01ecf8af487436761bfaed7edfe4371
+
+Workout/plan data: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+workouts.json preserves the selected source templates unchanged as a subset.
+Native scheduling, effort mappings and feedback rules are adaptations for this app,
+not endorsements or validated policies supplied by Zoned. Changes to runtime
+prescriptions are identified in the integration documentation and review history.
+
+Reused/ported source code: MIT, copyright (c) 2026 alarboulletmarin.
+See LICENSE-MIT.txt for the complete code-license notice.
