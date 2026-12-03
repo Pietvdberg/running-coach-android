@@ -1,0 +1,28 @@
+# Local operating-system and editor files
+.DS_Store
+.idea/
+.vscode/
+*.iml
+local.properties
+.env
+.env.*
+!.env.example
+
+# Android / JVM build outputs
+.gradle/
+.kotlin/
+**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Private runner exports, reports, and scratch data
+private/
+backups/
+*.runner-backup.json
+work/
+node_modules/
+
+# Retain the OpenSpec Codex workflows and all planning documents.

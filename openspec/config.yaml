@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Language: English
+  All artifacts must be written in English.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Project: offline Android running coach, privately distributed APK.
+  Read docs/specification.md for confirmed scope and provisional numeric rules.
+  Read docs/decisions.md and CONTEXT.md for decision history and vocabulary.
+  Goals: 5 km, 10 km, half marathon (21.0975 km), optional deadline.
+  Zoned is the training foundation; pin source before import and preserve attribution.
+  Runtime data stays on the phone; manual backups only, no automatic cloud backup.
+  V1 reminders are local app notifications only. No backend, accounts, AI or GPS.
+  Use the application workflow boundary as the principal behavioural test seam.
+  GitHub Issues is the work queue; OpenSpec tracks requirements and implementation tasks.
+  Keep actual runner records and credentials out of the public repository.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
