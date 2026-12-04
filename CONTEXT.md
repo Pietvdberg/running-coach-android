@@ -4,6 +4,7 @@
 |---|---|
 | Runner | The single person using this installation; no server-side account. |
 | Goal | Supported distance, target finishing duration, optional deadline, and runner-confirmed achievement state. |
+| Target pace | The goal’s target finishing duration per kilometre; desired performance, separate from prescribed training pace and recorded actual pace. |
 | Half marathon | Exactly 21.0975 km, commonly displayed as 21.1 km. |
 | Training block | Finite provisional planning period; its end is not a promised achievement date. |
 | Workout | Prescribed session, scheduled date, component structure, expected overall RPE range, and instruction revision. |
