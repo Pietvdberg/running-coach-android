@@ -1,6 +1,6 @@
 # UI/UX design interview
 
-Status: discovery in progress. Rounds 1–4 direction is accepted; detailed flows and visual design remain open. Implementation waits for shared-understanding confirmation.
+Status: discovery in progress. Rounds 1–5 direction is recorded; detailed flows and visual design remain open. Implementation waits for shared-understanding confirmation.
 
 ## Request and reference
 
@@ -53,20 +53,30 @@ Candidate principles from the reference: clear primary actions, progressive disc
 | Q14 | Compare completed runs: distance on X, whole-session average elapsed pace on Y, RPE shown by labelled colour/markers | Uses existing whole-session data; no within-run curves or new tracking capability |
 | Q15 | One Training home follows the Settings range, defaults to Today, and focuses today's run after saving | Preserves the selected range while returning focus to the saved run |
 | Q16 | RPE slider | Replaces the proposed numbered buttons. Existing optional-reporting semantics still require unknown effort to remain unknown when no value is entered |
-| Q17 | Compact actionable follow-up banner near the workout, plus a post-run popup while prior discomfort remains unresolved | Popup verifies whether discomfort is still present; resolution scope, evidence semantics and dismissal behavior remain open |
+| Q17 | Compact actionable follow-up banner near the workout, plus a post-run popup while prior discomfort remains unresolved | Popup verifies prior discomfort status; round 5 separates status from new-run evidence and confirms grouped resolution and Later |
 | Q18 | Goal → Starting level → Days and limits → Plan preview setup | Optional information and beginner-path explanations remain part of the flow |
 
-## Next frontier — round 5
+## Accepted direction — round 5
+
+| Question | Accepted decision | Consequences / open detail |
+|---|---|---|
+| Q19 | Still present keeps prior flags open; new-run evidence requires explicit confirmation that discomfort affected that run | A repeated check-in alone cannot manufacture recurrence evidence |
+| Q20 | Group by affected area, show the linked reports and explicitly confirm resolving the selected group | Other areas stay unchanged; historical reports/revisions are preserved |
+| Q21 | Save the run first; allow Later; prompt once for earlier unresolved areas not already addressed in the new report | No repeated prompt after edits/import/retries; Later leaves flags active |
+| Q22 | Save if all required fields are filled, otherwise retain a draft | Required-field meaning and automatic-save trigger are unresolved. Existing measurement inputs are optional and date/time are prefilled, so eligibility cannot be assumed |
+| Q23 | Rest-day Training shows Rest day, next training date and Log an unscheduled run | No fictitious prescription is created for the rest day |
+
+## Next frontier — round 6
 
 | Question | Decision | Recommendation to discuss | Status |
 |---|---|---|---|
-| Q19 | Meaning of Still present in the popup | Keep prior flags open; only count new-run discomfort when explicitly reported as affecting that run | Open |
-| Q20 | Scope of a Resolved answer | Group by affected area, show the linked reports and explicitly confirm which flags are being resolved | Open |
-| Q21 | Popup interruption and repeat behavior | Save the run first; allow Later; prompt once for prior unresolved areas not already addressed in the new report, not after edits/import/retries | Open |
-| Q22 | Leaving an unfinished log | Keep a local draft, resume it on the next Log run, and provide explicit Discard; no completion until Save | Open |
-| Q23 | Rest-day Training state | Show Rest day and next training date, with an unscheduled-log action | Open |
+| Q24 | Automatic completion eligibility | Actual distance, elapsed time and RPE must all be valid for automatic completed-save; an explicit Save completed action can still preserve optional measurements | Open |
+| Q25 | Automatic-save trigger | On intentional exit via Back/navigation; backgrounding keeps a draft rather than completing a run | Open |
+| Q26 | Chart comparison filters | All eligible measured runs initially, with workout-type filters and point details including run date/type | Open |
+| Q27 | Incomplete/empty chart data | Show an explicitly RPE-unknown point if distance/time are valid; omit undefined pace with a missing-data count and add/edit help | Open |
+| Q28 | Performance visual palette | Slate/white in light mode, charcoal in dark mode, with a cyan accent and distinct follow-up state colours | Open |
 
-The follow-up questions distinguish current-status acknowledgement from new run evidence and from resolution of historical flags. Their answers will unlock exact prompts, follow-up sequencing and any consequential domain/data decisions. Draft and rest-day decisions will unlock interrupted/empty daily states. Chart filtering/missing-data states, visual tokens, accessibility and usability-test criteria remain downstream interview branches.
+Automatic completion needs an explicit rule because the current form's prefilled metadata plus optional measurements would otherwise make an untouched form eligible. This is a material behavior clarification, not an implementation detail. Once resolved, remaining flow work covers save navigation/check-in sequencing, menu contents, chart accessibility and usability acceptance criteria. Recommendations remain unaccepted.
 
 ## Decision log
 
@@ -75,7 +85,9 @@ The follow-up questions distinguish current-status acknowledgement from new run 
 - Round 3: view-range selection belongs in Settings; analytics use 7/30/90-day periods; the owner requested an RPE/pace/distance plot, accepted return-to-Today after saving, and accepted full workout instructions with a persistent Log run action.
 - Round 4: the owner confirmed the cross-run distance/pace/RPE chart and Training home behavior, chose a slider for RPE, accepted the banner and added a post-run discomfort-status popup, and accepted stepped setup.
 - Target pace is desired goal pace. Completed distance uses recorded actual distance. Recorded average pace is total actual elapsed duration divided by actual distance, including the whole session. These resolved meanings are in the glossary.
-- The new post-run discomfort popup is accepted as a UX requirement, but it does not yet authorize automatic new pain evidence or bulk resolution. The existing per-report resolution behavior remains the baseline until the owner settles the new popup semantics.
+- Round 5: the owner accepted status-only check-ins unless new-run discomfort is explicitly reported, grouped resolution with linked-report confirmation, postponable/deduplicated post-run prompts and rest-day logging. He requested conditional automatic completed-save versus draft; its eligibility/trigger remain open.
+- The follow-up evidence boundary is recorded in ADR 0002 because conflating status check-ins with new report evidence would change historical recurrence meaning. Grouped resolution is explicit, never inferred from dismissal or silence.
+- Automatic completed-save must be reconciled with the existing optional measurement contract before implementation. This interview has not yet changed which measurements are required for an explicit completion report.
 - Existing reporting stores whole-session distance, total elapsed time and one overall RPE. No per-kilometre RPE or pace samples are part of the current contract. A within-run graph would require a separately agreed data-capture change; no such change is accepted yet.
 - Future Grafana use is deferred. Its purpose, hosting and data-sharing implications remain undefined; existing phone-only constraints continue to apply. Navigation and styling choices so far are reversible and do not warrant an ADR.
 - Recommendations in the open frontier are not accepted decisions. The confirmed design will later become an OpenSpec change before implementation.
