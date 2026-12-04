@@ -28,7 +28,7 @@ internal object BackupValidation {
             require(value.distanceKm == null || (value.distanceKm.isFinite() && value.distanceKm > 0)) { "Invalid actual distance in backup." }
             require(value.elapsedSeconds == null || value.elapsedSeconds > 0) { "Invalid actual elapsed time in backup." }
             require(value.rpe == null || value.rpe in 1..10) { "Invalid reported effort in backup." }
-            require(value.discomfort.all { it.area.isNotBlank() } && value.discomfort.map { it.area.areaKey() }.distinct().size == value.discomfort.size) { "Invalid affected areas in backup." }
+            require(value.discomfort.all { it.area.isNotBlank() } && value.discomfort.map { it.area.areaRecordKey() }.distinct().size == value.discomfort.size) { "Invalid affected areas in backup." }
             value.prescribedWorkout?.let { workout(it); require(value.workoutId == it.id) { "Report prescription identity does not match." } }
             require(value.workoutId != null || value.prescribedWorkout == null) { "A manual report cannot invent a prescription." }
         }

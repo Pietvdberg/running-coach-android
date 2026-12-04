@@ -22,6 +22,7 @@ keystore.properties
 private/
 backups/
 *.runner-backup.json
+*.coach-backup.json
 work/
 node_modules/
 

@@ -58,3 +58,6 @@ data class RunReport(
 
 internal fun RunReport.meets(goal: Goal): Boolean = distanceKm != null && elapsedSeconds != null &&
     distanceKm >= goal.distance.millimetres / 1_000_000.0 && elapsedSeconds <= goal.targetSeconds
+
+// Record identity preserves accepted labels; recurrence matching uses the broader areaKey().
+internal fun String.areaRecordKey(): String = trim().lowercase(java.util.Locale.ROOT)

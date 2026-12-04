@@ -154,7 +154,7 @@ class TrainingCoach(
         require(input.elapsedSeconds == null || input.elapsedSeconds > 0) { "Elapsed time must be positive or unknown." }
         require(input.rpe == null || input.rpe in 1..10) { "Overall RPE must be 1–10 or unknown." }
         require(input.discomfort.all { it.area.isNotBlank() }) { "Enter the affected area for each discomfort flag." }
-        require(input.discomfort.map { it.area.trim().lowercase(java.util.Locale.ROOT) }.distinct().size == input.discomfort.size) { "Use one discomfort flag per affected area." }
+        require(input.discomfort.map { it.area.areaRecordKey() }.distinct().size == input.discomfort.size) { "Use one discomfort flag per affected area." }
         val previous = state.reports.find { it.id == input.id }
         require(previous == null || previous.workoutId == input.workoutId) { "An edit cannot change the linked workout." }
         val workout = input.workoutId?.let { id -> requireNotNull(state.workouts.find { it.id == id }) { "Workout not found." } }

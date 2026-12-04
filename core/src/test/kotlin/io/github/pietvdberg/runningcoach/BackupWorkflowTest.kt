@@ -101,4 +101,14 @@ class BackupWorkflowTest {
         assertNull(coach.reminderProblem())
     }
 
+    @Test fun `backup preserves affected area labels accepted by reporting without stricter reinterpretation`() {
+        val original = TrainingCoach(store(), clock)
+        original.saveReport(ReportInput("space-labels", null, "2026-12-06T09:00:00Z", discomfort = listOf(
+            Discomfort("left knee", DiscomfortCourse.NEW), Discomfort("left  knee", DiscomfortCourse.NEW))))
+        val raw = original.exportBackup()
+        val restored = TrainingCoach(store(), clock)
+        restored.importBackup(raw, restored.inspectBackup(raw).fingerprint)
+        assertEquals(original.snapshot(), restored.snapshot())
+    }
+
 }
