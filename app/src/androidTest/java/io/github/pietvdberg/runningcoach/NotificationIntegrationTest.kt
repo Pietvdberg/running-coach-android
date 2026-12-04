@@ -39,7 +39,7 @@ class NotificationIntegrationTest {
         }
         try {
             ActivityScenario.launch(MainActivity::class.java).use {
-                compose.onNodeWithText("Settings and data").performClick()
+                compose.destination("Settings")
                 if (!allowed) {
                     compose.onNodeWithText("Notifications are unavailable", substring = true).performScrollTo().assertIsDisplayed()
                     assertTrue(ledger.getStringSet("alarmIds", emptySet())!!.isEmpty())
@@ -48,7 +48,7 @@ class NotificationIntegrationTest {
                     assertTrue(ledger.getStringSet("alarmIds", emptySet())!!.isNotEmpty())
                 }
                 compose.onNodeWithText("Back").performScrollTo().performClick()
-                compose.onNodeWithText("Your next step.").assertIsDisplayed()
+                compose.onNodeWithText("Today's training").assertIsDisplayed()
                 val pendingDump = instrumentation.uiAutomation.executeShellCommand("dumpsys alarm").use { descriptor ->
                     android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().readText()
                 }
@@ -66,8 +66,8 @@ class NotificationIntegrationTest {
                 val posted = manager.activeNotifications.filter { it.tag == "test-running-coach:$id" }
                 if (!allowed) {
                     assertTrue(posted.isEmpty())
-                    compose.onNodeWithText("Report this run").performScrollTo().performClick()
-                    compose.onNodeWithText("Save completed run").performScrollTo().performClick()
+                    compose.onNodeWithText("Log run").performClick()
+                    compose.onNodeWithText("Save completed run").performClick()
                     assertEquals(1, coach.snapshot().reports.size)
                 } else {
                     assertEquals(1, posted.size)
@@ -76,10 +76,10 @@ class NotificationIntegrationTest {
                     compose.runOnIdle { ReminderReceiver().onReceive(context, intent) }
                     assertEquals(posted.single().postTime, manager.activeNotifications.single { n -> n.tag == "test-running-coach:$id" }.postTime)
                     posted.single().notification.contentIntent.send()
-                    compose.onNodeWithText("Your workout").assertIsDisplayed()
+                    compose.onAllNodesWithText("Your workout").onFirst().assertIsDisplayed()
                     compose.onNodeWithText("Back to plan").performClick()
                     compose.runOnIdle { coach.saveReport(ReportInput("platform-hard-run", id, "2026-12-07T07:00:00Z", 5.0, 2100, 9, context = EffortContext.EFFORT)) }
-                    compose.onNodeWithText("Week").performClick()
+                    compose.trainingDetail("Next 7 days")
                     compose.onNodeWithText("Easy replacement").performScrollTo().assertIsDisplayed()
                     assertTrue(manager.activeNotifications.none { n -> n.tag == "test-running-coach:$id" })
                     val scheduled = ledger.getStringSet("alarmIds", emptySet())!!.toSet()

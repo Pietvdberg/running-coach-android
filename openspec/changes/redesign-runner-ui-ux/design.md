@@ -15,8 +15,8 @@ Goals: quickly understand a run, record actuals with reliable save/draft feedbac
 - Use Goal → Starting level → Days and limits → Plan preview, preserving unknown-input and constraint semantics. Preview is not persistence or an achievement forecast.
 - Keep summaries, full workout structure, suspended state and accessible Log run together. Rest-day, ended-block, saved, draft, missing-data and failure states are explicit.
 - Distinguish raw local drafts from committed reports. Stable entry identities and atomic transitions prevent duplicated saves, reviews and prompts. Compatible defaults/migrations and manual backup cover new persistent data.
-- Distance is required for automatic completion; all supplied fields must validate. Proposed interpretation retains explicit completion with unknown measurements. Confirm whether the owner instead intends distance to be mandatory for every new completion.
-- Proposed lifecycle interpretation: intentional Back/navigation can commit an eligible log; background/lock/call/restoration saves a draft. Confirm this before implementation. Explicit Discard does not trigger completion.
+- Distance is required for automatic completion; all supplied fields must validate. Proposed interpretation retains explicit completion with unknown measurements. The owner confirmed this optional explicit-completion interpretation.
+- Proposed lifecycle interpretation: intentional Back/navigation can commit an eligible log; background/lock/call/restoration saves a draft. The owner confirmed this lifecycle interpretation. Explicit Discard does not trigger completion.
 - Persist post-run check-in episodes separately from new-run discomfort evidence under ADR 0002. Grouped resolution targets exactly the confirmed record set and reevaluates policy coherently. Imports/edits/retries do not manufacture fresh popup episodes.
 - Dashboard aggregates actual reports by occurrence date. Plot actual distance versus whole-session average elapsed pace; optional RPE has a distinct labelled unknown state. Type is declared intent/source metadata, not inferred from achieved speed. Manual type classification must not fabricate prescribed effort.
 - Follow system theme with override. Use the candidate palette study while verifying actual component contrast, focus, scaling and accessible interactions. Exact component roles are reviewable design choices.
@@ -34,9 +34,9 @@ Goals: quickly understand a run, record actuals with reliable save/draft feedbac
 
 Preserve application/signing identity and production facts. Add or migrate draft/check-in/classification state without resetting records. Supported old backups retain missing values/defaults. Existing policies and historical prescriptions remain authoritative. Validate complete backups before replacement, suppress imported popup backlogs and rebuild reminders through the existing adapter.
 
-## Open Decisions Before Implementation
+## Confirmed Decisions Before Implementation
 
-1. Is positive distance required only for automatic completion, or also for explicit completion?
-2. Does leaving mean intentional navigation only, or also background/lock/call interruptions?
+1. Positive distance is required for automatic completion; explicit completion may omit measurements.
+2. Intentional navigation triggers eligible automatic completion; interruptions preserve drafts.
 
-The full spec proposes conservative defaults and explicitly marks additional synthesis choices. Do not silently convert either material ambiguity into implemented behavior.
+The full spec proposes conservative defaults and explicitly marks additional synthesis choices. Both material choices were explicitly confirmed before implementation.

@@ -25,7 +25,7 @@ class ReschedulingExperienceTest {
                 coach.generatePlan()
                 val workout = coach.snapshot().workouts[1]
                 compose.setContent { CoachScreen(coach) }
-                compose.onNodeWithText("Week").performClick()
+                compose.trainingDetail("Next 7 days")
                 compose.onNodeWithTag("move-${workout.id}").performScrollTo().performClick()
                 compose.onNodeWithText("Requested date (YYYY-MM-DD)").performTextReplacement("2026-12-09")
                 compose.onNodeWithText("Check and move").performClick()

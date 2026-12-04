@@ -55,6 +55,8 @@ data class CoachState(
     val patternResponses: List<PatternResponse> = emptyList(),
     val weeklyReviews: List<WeeklyReview> = emptyList(),
     val weeklyReviewHistory: List<WeeklyReview> = emptyList(),
+    val runDrafts: List<RunDraft> = emptyList(),
+    val checkIns: List<DiscomfortCheckIn> = emptyList(),
     val preferences: AppPreferences = AppPreferences()
 )
 
@@ -69,6 +71,8 @@ class TrainingCoach(
 ) {
     private var state = store.read()?.let { Json.decodeFromString<CoachState>(it) } ?: CoachState()
 
+    private val closedDraftSessions = mutableSetOf<String>()
+    private val openedDraftSessions = mutableMapOf<String, MutableSet<String>>()
     private val published = MutableStateFlow(state)
     val states = published.asStateFlow()
     private var reminderFailure: String? = null
@@ -137,7 +141,7 @@ class TrainingCoach(
         if (flag.resolved) return
         saveReport(ReportInput(report.id, report.workoutId, report.occurredAt, report.distanceKm, report.elapsedSeconds,
             report.rpe, report.deviation, report.unfinished, report.context,
-            report.discomfort.map { if (it.area.areaRecordKey() == key) it.copy(resolved = true) else it }))
+            report.discomfort.map { if (it.area.areaRecordKey() == key) it.copy(resolved = true) else it }, report.declaredType))
     }
 
     @Synchronized fun reviewDue() {
@@ -158,52 +162,116 @@ class TrainingCoach(
     }
 
     @Synchronized fun saveReport(input: ReportInput): RunReport {
-        require(input.id.isNotBlank()) { "A report needs a stable identifier." }
-        require(runCatching { java.time.Instant.parse(input.occurredAt) }.isSuccess) { "Enter a valid session date and time." }
-        require(input.distanceKm == null || (input.distanceKm.isFinite() && input.distanceKm > 0)) { "Distance must be positive or unknown." }
-        require(input.elapsedSeconds == null || input.elapsedSeconds > 0) { "Elapsed time must be positive or unknown." }
-        require(input.rpe == null || input.rpe in 1..10) { "Overall RPE must be 1–10 or unknown." }
-        require(input.discomfort.all { it.area.isNotBlank() }) { "Enter the affected area for each discomfort flag." }
-        require(input.discomfort.map { it.area.areaRecordKey() }.distinct().size == input.discomfort.size) { "Use one discomfort flag per affected area." }
-        val previous = state.reports.find { it.id == input.id }
-        require(previous == null || previous.workoutId == input.workoutId) { "An edit cannot change the linked workout." }
-        val workout = input.workoutId?.let { id -> requireNotNull(state.workouts.find { it.id == id }) { "Workout not found." } }
-        require(workout == null || state.reports.none { it.workoutId == workout.id && it.id != input.id }) { "Edit the existing report for this workout." }
         val now = clock.instant().toString()
-        val report = RunReport(input.id, input.workoutId, input.occurredAt, input.distanceKm, input.elapsedSeconds, input.rpe,
-            previous?.enteredAt ?: now, previous?.editedAt, previous?.prescribedWorkout ?: workout,
-            input.deviation?.trim()?.takeIf { it.isNotEmpty() }, input.unfinished, input.context,
-            input.discomfort.map { it.copy(area = it.area.trim()) })
-        if (previous == report) {
-            if (workout != null && workout.status != CompletionState.COMPLETED) commitReviewed(state.copy(
-                workouts = state.workouts.map { if (it.id == workout.id) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now))
-            return previous
+        val (changed, report) = ReportChanges.apply(state, input, now)
+        val next = FollowUps.afterReport(state, changed, report, now)
+        if (next != state) commitReviewed(next)
+        return report
+    }
+
+    @Synchronized fun openRunDraft(workoutId: String? = null, reportId: String? = null): RunDraft =
+        RunLogging.open(state, clock, workoutId, reportId).let { if (it.sessionId in closedDraftSessions) it.copy(sessionId = java.util.UUID.randomUUID().toString()) else it }.also { openedDraftSessions.getOrPut(it.id) { mutableSetOf() }.add(it.sessionId) }
+
+    @Synchronized fun saveRunDraft(draft: RunDraft) {
+        if (draft.sessionId in closedDraftSessions) return
+        val next = RunLogging.checkpoint(state, draft)
+        if (next != state) commit(next)
+    }
+
+    @Synchronized fun discardRunDraft(id: String) {
+        closedDraftSessions.addAll(openedDraftSessions[id].orEmpty())
+        closedDraftSessions.addAll(state.runDrafts.filter { it.id == id }.map { it.sessionId })
+        val next = state.copy(runDrafts = state.runDrafts.filterNot { it.id == id })
+        if (next != state) commit(next)
+    }
+
+    @Synchronized fun finishRunDraft(draft: RunDraft, automatic: Boolean): LogSaveResult {
+        val recorded = state.reports.find { it.id == draft.id }
+        if (recorded != null && (draft.originalReport == null || draft.sessionId in closedDraftSessions))
+            return LogSaveResult(true, recorded.id, "Run saved.")
+        if (draft.sessionId in closedDraftSessions) return LogSaveResult(false, message = "Draft discarded.")
+        val result = runCatching {
+            val existing = state.reports.find { it.id == draft.id }
+            require(draft.originalReport == null || existing == draft.originalReport) { "This report changed after the draft was opened. Discard the draft and reopen the current report." }
+            val input = RunLogging.input(draft, clock.zone)
+            if (automatic) require(input.distanceKm != null) { "Add actual distance to record this run automatically." }
+            val (next, report) = ReportChanges.apply(state, input, clock.instant().toString())
+            require(draft.originalReport != null || existing == null || next == state) { "This run was already recorded. Open its current report to edit it." }
+            FollowUps.afterReport(state, next, report, clock.instant().toString()).copy(runDrafts = next.runDrafts.filterNot { it.id == draft.id }) to report
         }
-        val changed = if (previous == null) report else report.copy(editedAt = now)
-        val reported = state.copy(reports = state.reports.filterNot { it.id == input.id } + changed,
-            achievements = state.achievements.map {
-                if (it.reportId == changed.id && it.revokedAt == null && !changed.meets(it.goal)) it.copy(revokedAt = now) else it
-            },
-            reportHistory = state.reportHistory + listOfNotNull(previous?.let { ReportRevision(it, now) }),
-            workouts = state.workouts.map { if (it.id == input.workoutId) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now)
-        commitReviewed(reported)
-        return changed
+        if (result.isFailure) {
+            val failure = result.exceptionOrNull()!!
+            if (!automatic) throw failure
+            saveRunDraft(draft)
+            return LogSaveResult(false, message = "Draft saved. ${failure.message.orEmpty()}")
+        }
+        val (next, report) = result.getOrThrow()
+        if (next != state) commitReviewed(next)
+        closedDraftSessions.add(draft.sessionId)
+        return LogSaveResult(true, report.id, "Run saved.")
+    }
+
+    @Synchronized fun unresolvedDiscomfort(): List<DiscomfortReference> = FollowUps.unresolved(state)
+    @Synchronized fun checkInAreas(reportId: String): List<String> = state.checkIns.find { it.reportId == reportId }?.let { FollowUps.areas(state, it) }.orEmpty()
+    @Synchronized fun discomfortGroups(): List<DiscomfortGroup> = FollowUps.groups(state, FollowUps.unresolved(state))
+    @Synchronized fun checkInGroups(reportId: String): List<DiscomfortGroup> {
+        val episode = state.checkIns.find { it.reportId == reportId } ?: return emptyList()
+        val areas = FollowUps.areas(state, episode).map { it.areaKey() }.toSet()
+        return FollowUps.groups(state, episode.targets.filter { it.area.areaKey() in areas })
+    }
+    @Synchronized fun pendingCheckIn(): DiscomfortCheckIn? = state.checkIns.lastOrNull {
+        it.autoPrompt && it.laterAt == null && FollowUps.areas(state, it).isNotEmpty()
+    }
+    @Synchronized fun answerCheckIn(reportId: String, area: String, action: CheckInAction) {
+        require(action == CheckInAction.STILL_PRESENT) { "Use explicit run evidence or confirmed resolution for this answer." }
+        val next = FollowUps.answer(state, reportId, area, action, clock.instant().toString())
+        if (next != state) commit(next)
+    }
+    @Synchronized fun postponeCheckIn(reportId: String) {
+        require(state.checkIns.any { it.reportId == reportId }) { "Check-in not found." }
+        val next = state.copy(checkIns = state.checkIns.map {
+            if (it.reportId == reportId && it.laterAt == null) it.copy(laterAt = clock.instant().toString(), autoPrompt = false) else it
+        })
+        if (next != state) commit(next)
+    }
+    @Synchronized fun resolveDiscomfortGroup(targets: List<DiscomfortReference>) {
+        val next = FollowUps.resolve(state, targets, clock.instant().toString())
+        if (next != state) commitReviewed(next)
+    }
+    @Synchronized fun reportCheckInDuringRun(reportId: String, flag: Discomfort) {
+        val episode = requireNotNull(state.checkIns.find { it.reportId == reportId }) { "Check-in not found." }
+        require(episode.targets.any { it.area.areaKey() == flag.area.areaKey() }) { "Area is not part of this check-in." }
+        val report = requireNotNull(state.reports.find { it.id == reportId })
+        val flags = report.discomfort.filterNot { it.area.areaKey() == flag.area.areaKey() } + flag.copy(resolved = false)
+        val input = ReportInput(report.id, report.workoutId, report.occurredAt, report.distanceKm, report.elapsedSeconds,
+            report.rpe, report.deviation, report.unfinished, report.context, flags, report.declaredType)
+        val now = clock.instant().toString()
+        val (changed, _) = ReportChanges.apply(state, input, now)
+        val next = FollowUps.answer(changed, reportId, flag.area, CheckInAction.FELT_DURING_RUN, now)
+        if (next != state) commitReviewed(next)
     }
 
     fun maxBackupBytes(): Int = ManualBackups.MAX_BYTES
     @Synchronized fun deleteAllData(confirmed: Boolean) {
         require(confirmed) { "Confirm deletion of all local app data first. Exported files remain outside this app." }
         val empty = CoachState()
+        val sessions = draftEditorSessions()
         if (state == empty) reconcileReminders() else commit(empty)
+        closedDraftSessions.addAll(sessions)
     }
+
+    private fun draftEditorSessions() = openedDraftSessions.values.flatten() + state.runDrafts.map { it.sessionId }
 
     @Synchronized fun exportBackup(): String = ManualBackups.export(state, clock.instant().toString())
     @Synchronized fun inspectBackup(raw: String): BackupPreview = ManualBackups.preview(raw, today())
     @Synchronized fun importBackup(raw: String, approvedFingerprint: String) {
         val imported = ManualBackups.decode(raw, today()).state
         require(ManualBackups.fingerprint(raw) == approvedFingerprint) { "Confirm replacement using the inspected backup file." }
-        val reviewed = TrainingPolicy.review(imported, today(), clock.instant().toString(), clock.zone)
+        val sessions = draftEditorSessions()
+        val restored = imported.copy(checkIns = imported.checkIns.map { it.copy(autoPrompt = false) })
+        val reviewed = TrainingPolicy.review(restored, today(), clock.instant().toString(), clock.zone)
         if (reviewed == state) reconcileReminders() else commit(reviewed)
+        closedDraftSessions.addAll(sessions)
     }
 
     @Synchronized fun setReminder(enabled: Boolean, localTime: String) {
@@ -220,6 +288,22 @@ class TrainingCoach(
     @Synchronized fun savePlanDetail(detail: PlanDetail) {
         if (state.preferences.detail == detail) return
         commit(state.copy(preferences = state.preferences.copy(detail = detail), updatedAt = clock.instant().toString()))
+    }
+
+    @Synchronized fun dashboard(days: Int = state.preferences.dashboardDays, type: RunType? = null): DashboardData =
+        Dashboard.from(state, clock, days, type)
+
+    @Synchronized fun setAppearance(mode: ThemeMode) {
+        if (state.preferences.theme != mode) commit(state.copy(preferences = state.preferences.copy(theme = mode), updatedAt = clock.instant().toString()))
+    }
+    @Synchronized fun setDashboardPeriod(days: Int) {
+        require(days in listOf(7, 30, 90)) { "Choose 7, 30 or 90 days." }
+        if (state.preferences.dashboardDays != days) commit(state.copy(preferences = state.preferences.copy(dashboardDays = days), updatedAt = clock.instant().toString()))
+    }
+    @Synchronized fun previewPlan(): PlanPreview {
+        val (block, workouts) = ZonedPlanner.generate(requireNotNull(state.goal) { "Save your goal first." },
+            requireNotNull(state.profile) { "Save training preferences first." }, today())
+        return PlanPreview(block, workouts)
     }
 
     @Synchronized fun trainingPaces(): TrainingPaces? =

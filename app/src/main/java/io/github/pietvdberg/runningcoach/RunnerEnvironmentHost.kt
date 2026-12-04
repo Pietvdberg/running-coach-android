@@ -21,7 +21,8 @@ fun RunnerEnvironmentHost(realCoach: TrainingCoach, test: TestEnvironment, refre
     LaunchedEffect(requestedWorkoutId, requestVersion) {
         if (requestedWorkoutId != null) { testing = false; tools = false }
     }
-    MaterialTheme {
+    val activeState by (if (testing) test.coach else realCoach).states.collectAsState()
+    CoachTheme(activeState.preferences.theme) {
         Column(Modifier.fillMaxSize()) {
             if (testing) Surface(color = MaterialTheme.colorScheme.tertiaryContainer) {
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {

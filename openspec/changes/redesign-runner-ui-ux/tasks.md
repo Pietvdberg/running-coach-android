@@ -1,8 +1,8 @@
 # Tasks
 
-Implementation contract: `docs/ux-specification.md`. All work remains unchecked; writing planning artifacts is not implementation.
+Implementation contract: `docs/ux-specification.md`. Checkboxes record verified implementation progress.
 
-- [ ] 1. Confirm required-distance scope and interruption-trigger semantics, record accepted interpretations, and retain the previously approved workflow/Android testing seams.
+- [x] 1. Confirm required-distance scope and interruption-trigger semantics, record accepted interpretations, and retain the previously approved workflow/Android testing seams.
 - [ ] 2. Implement paired accessible themes, hamburger navigation and Settings grouping; verify light/dark override, Back and real/test routing.
 - [ ] 3. Implement workout-first Training, Settings-only ranges, rest/saved/suspended states and accessible Log run; verify rolling-week and backdated-report behavior.
 - [ ] 4. Implement stepped setup and noncommitting plan preview; verify unknown inputs, constraints, Back and duplicate prevention.

@@ -66,9 +66,11 @@ class RunnerJourneyTest {
         val fingerprint = coach.inspectBackup(backup).fingerprint
         coach.deleteAllData(true)
         coach.importBackup(backup, fingerprint)
-        assertEquals(expected, coach.snapshot())
+        val restored = expected.copy(checkIns = expected.checkIns.map { it.copy(autoPrompt = false) })
+        assertEquals(restored, coach.snapshot())
+        assertNull(coach.pendingCheckIn())
         assertEquals(21_097_500L, coach.snapshot().goal!!.distance.millimetres)
         assertFalse(coach.snapshot().reports.first { it.id == "replacement" }.discomfort.single().resolved)
-        assertEquals(expected, at("2026-12-21").snapshot())
+        assertEquals(restored, at("2026-12-21").snapshot())
     }
 }

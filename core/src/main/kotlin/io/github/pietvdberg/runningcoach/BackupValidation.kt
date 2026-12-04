@@ -30,6 +30,7 @@ internal object BackupValidation {
             require(value.rpe == null || value.rpe in 1..10) { "Invalid reported effort in backup." }
             require(value.discomfort.all { it.area.isNotBlank() } && value.discomfort.map { it.area.areaRecordKey() }.distinct().size == value.discomfort.size) { "Invalid affected areas in backup." }
             value.prescribedWorkout?.let { workout(it); require(value.workoutId == it.id) { "Report prescription identity does not match." } }
+            require(value.workoutId == null || value.declaredType == null) { "Linked reports derive type from their prescription." }
             require(value.workoutId != null || value.prescribedWorkout == null) { "A manual report cannot invent a prescription." }
         }
         fun block(value: TrainingBlock) {
@@ -48,6 +49,7 @@ internal object BackupValidation {
         }
         val time = runCatching { LocalTime.parse(state.preferences.reminderTime) }.getOrNull()
         require(time != null && time.second == 0 && time.nano == 0) { "Invalid reminder time in backup." }
+        require(state.preferences.dashboardDays in listOf(7, 30, 90)) { "Invalid dashboard period in backup." }
         val blocks = listOfNotNull(state.block) + state.blockHistory
         blocks.forEach { block(it) }
         require(blocks.map { it.id }.distinct().size == blocks.size) { "Duplicate block identities in backup." }
@@ -65,6 +67,33 @@ internal object BackupValidation {
         require(reportIds.size == state.reports.size && state.reports.mapNotNull { it.workoutId }.distinct().size == state.reports.count { it.workoutId != null }) { "Duplicate report identities or links in backup." }
         fun evidence(ids: List<String>) = require(ids.distinct().size == ids.size && ids.all { it in reportIds }) { "Missing or duplicate review evidence in backup." }
         state.reportHistory.forEach { report(it.previous); timestamp(it.changedAt); require(it.previous.id in reportIds) { "Report revision has no current record." } }
+        require(state.runDrafts.map { it.id }.distinct().size == state.runDrafts.size && state.runDrafts.map { it.sessionId }.distinct().size == state.runDrafts.size) { "Duplicate drafts in backup." }
+        state.runDrafts.forEach { draft ->
+            identity(draft.id); identity(draft.sessionId)
+            require(draft.workoutId == null || draft.workoutId in workoutsById) { "Draft refers to a missing workout." }
+            require(draft.rpe == null || draft.rpe in 1..10) { "Invalid draft effort in backup." }
+            draft.originalReport?.let { original ->
+                report(original)
+                require(original.id == draft.id && original.workoutId == draft.workoutId && original.id in reportIds) { "Draft refers to a missing or mismatched report." }
+            }
+            require(draft.originalReport != null || draft.id !in reportIds) { "A new draft duplicates a completed run." }
+            // Raw partial date/time/measurement/area input is intentionally allowed in drafts.
+        }
+        require(state.checkIns.map { it.reportId }.distinct().size == state.checkIns.size) { "Duplicate check-ins in backup." }
+        state.checkIns.forEach { episode ->
+            require(episode.reportId in reportIds && episode.targets.isNotEmpty()) { "Invalid check-in report or targets." }
+            timestamp(episode.createdAt); episode.laterAt?.let { timestamp(it) }
+            require(episode.targets.distinct().size == episode.targets.size) { "Duplicate check-in targets." }
+            episode.targets.forEach { ref ->
+                require(ref.reportId in reportIds && ref.reportId != episode.reportId && ref.area.isNotBlank()) { "Invalid check-in target." }
+                val versions = state.reports.filter { it.id == ref.reportId } + state.reportHistory.map { it.previous }.filter { it.id == ref.reportId }
+                require(versions.any { r -> r.discomfort.any { it.area.areaRecordKey() == ref.area.areaRecordKey() } }) { "Check-in target has no recorded flag." }
+            }
+            episode.answers.forEach { answer ->
+                timestamp(answer.enteredAt)
+                require(episode.targets.any { it.area.areaKey() == answer.area.areaKey() }) { "Check-in answer has no target." }
+            }
+        }
         state.prescriptionHistory.forEach { workout(it.previous); timestamp(it.changedAt); evidence(it.evidenceIds); it.policyVersion?.let { value -> policy(value) }; require(it.previous.blockId in blockIds) { "Prescription history refers to a missing block." } }
         state.blockRevisions.forEach { block(it.previous); timestamp(it.changedAt); require(it.previous.id in blockIds) { "Block revision refers to missing history." } }
         state.goalHistory.forEach { goal(it.goal); timestamp(it.replacedAt) }

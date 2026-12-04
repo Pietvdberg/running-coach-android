@@ -25,9 +25,9 @@ An offline Android running coach for goals at **5 km, 10 km, and half marathon**
 - [Reminders](docs/notifications.md), [backup and recovery](docs/backups.md).
 - [Project setup record](docs/project-setup.md).
 
-## Planned UI/UX redesign
+## UI/UX redesign
 
-The [UX specification](docs/ux-specification.md) and [OpenSpec change](openspec/changes/redesign-runner-ui-ux) describe the proposed redesign. Planning is complete; app implementation has not started. Material automatic-save interpretations await owner confirmation.
+The [confirmed UX specification](docs/ux-specification.md) and [OpenSpec change](openspec/changes/redesign-runner-ui-ux) govern the workout-first redesign: hamburger navigation, stepped setup, short logging with recoverable drafts, discomfort check-ins, actual-only Dashboard and paired themes. Implementation is under Android verification; the change tasks record acceptance progress.
 
 ## OpenSpec workflow
 

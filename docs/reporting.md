@@ -16,8 +16,16 @@ A workout with a completed-run report cannot be marked skipped: edit its report 
 
 Unfinished sessions do not justify increases. After the runner confirms that effort itself explains stopping while attempting the planned session, a qualifying exceptional-effort report can support an easier replacement. Conditions, illness, lack of time and unexplained deviations do not establish that comparison. Suspended prescriptions have no usable expected-effort comparison or assumed interval structure; actual distance/time still independently support runner-confirmed achievement.
 
+## Logging and drafts
+
+Training keeps Log run accessible while the workout scrolls. Whole-session distance, elapsed time and an unrated 1–10 effort slider come first; pain/discomfort and unfinished-session controls are visible, with date/type/deviation details expandable. The slider starts unknown until adjusted and can be cleared.
+
+Intentional Back or menu navigation records a run only when actual distance and every entered value are valid. Otherwise it keeps a draft. Explicit Save completed run can record completion without measurements. Backgrounding, calls/lock and screen restoration only checkpoint drafts. Discard bypasses automatic completion. Editing retains the prior report; retries use a stable report identity.
+
 ## Resolve a discomfort alert
 
-On the plan, every unresolved area/report now has a **Resolve follow-up** button. Check the named area and run date, then choose **Confirm resolved**. Cancel keeps the alert and training unchanged. Resolving marks only that report's flag; if the same area was reported on multiple runs, review each unresolved report separately. Other areas remain unresolved.
+On Training, choose **Review / Resolve**, select the named area and review the exact linked reports before **Confirm resolved**. Cancel keeps the flags unchanged. Confirmation marks only the displayed group; other areas and flags added after that selection remain unresolved.
+
+After a newly recorded run, a check-in asks about prior unresolved areas not already addressed in that report. **Still present** updates follow-up status only; **I felt it during this run** explicitly adds new run-specific evidence. **Later** keeps the banner available without repeatedly prompting. Edits and imported backups do not create a backlog of new-run prompts.
 
 The measurements, original entry and prescribed workout are retained, and the previous report is added to edit history. Existing training rules are reevaluated: a remaining acute flag still supports suspension, while unrelated unresolved flags still block increases. Resolution does not force an immediate increase. History → Edit report / follow-up can reopen a flag if needed.

@@ -1,7 +1,7 @@
 package io.github.pietvdberg.runningcoach
 
-import androidx.compose.foundation.layout.*
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -10,168 +10,194 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutId: String? = null,
     requestVersion: Int = 0, testEnvironment: Boolean = false, onOpenTest: (() -> Unit)? = null, onRequestConsumed: () -> Unit = {}) {
     val state by coach.states.collectAsState()
+    var route by rememberSaveable { mutableStateOf(if (state.block == null) "setup" else "training") }
     var dataGeneration by rememberSaveable { mutableIntStateOf(0) }
-    var dataNotice by rememberSaveable { mutableStateOf<String?>(null) }
-    var settings by rememberSaveable { mutableStateOf(false) }
-    var selectedWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(coach, refreshVersion) {
-        coach.reviewDue()
-        coach.reconcileReminders()
-    }
-    var editing by rememberSaveable { mutableStateOf(state.goal == null) }
-    var editingProfile by rememberSaveable { mutableStateOf(state.profile == null) }
-    var planningError by rememberSaveable { mutableStateOf<String?>(null) }
-    var movingWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
-    var history by rememberSaveable { mutableStateOf(false) }
-    var reporting by rememberSaveable { mutableStateOf(false) }
-    var reportWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
+    var notice by rememberSaveable { mutableStateOf<String?>(null) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var workoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var reportId by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = (editingProfile && !editing && state.goal != null) || (state.block != null && editing)) {
-        editing = false
-        editingProfile = false
+    var focusReportId by rememberSaveable { mutableStateOf<String?>(null) }
+    var moving by rememberSaveable { mutableStateOf<String?>(null) }
+    var reviewOpen by rememberSaveable { mutableStateOf(false) }
+    var latestDraft by remember { mutableStateOf<RunDraft?>(null) }
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    fun trainingRoute() = if (coach.snapshot().block == null) "setup" else "training"
+    fun openLog(link: String?, existing: String? = null) {
+        workoutId = link; reportId = existing
+        latestDraft = coach.openRunDraft(link, existing); route = "log"; error = null
     }
+    fun leaveLog(result: LogSaveResult) {
+        notice = result.message; focusReportId = result.reportId
+        latestDraft = null; route = trainingRoute(); error = null
+    }
+    fun navigate(destination: String) {
+        error = runCatching {
+            if (route == "log") latestDraft?.let { draft ->
+                val result = coach.finishRunDraft(draft, automatic = true)
+                notice = result.message; focusReportId = result.reportId; latestDraft = null
+            }
+            route = if (destination == "training") trainingRoute() else destination
+        }.exceptionOrNull()?.message
+        scope.launch { drawer.close() }
+    }
+    LaunchedEffect(coach, refreshVersion) { coach.reviewDue(); coach.reconcileReminders() }
     LaunchedEffect(requestedWorkoutId, requestVersion) {
         if (requestedWorkoutId != null) {
-            selectedWorkoutId = requestedWorkoutId; settings = false; history = false; reporting = false
-            editing = false; editingProfile = false; movingWorkoutId = null
+            val checkpoint = runCatching { latestDraft?.let { coach.saveRunDraft(it) } }
+            if (checkpoint.isFailure) { error = checkpoint.exceptionOrNull()?.message; onRequestConsumed(); return@LaunchedEffect }
+            latestDraft = null; workoutId = requestedWorkoutId; route = "workout"
             onRequestConsumed()
         }
     }
-    val palette = lightColorScheme(
-        primary = Color(0xFF176B4B), onPrimary = Color.White,
-        background = Color(0xFFF6F7F1), surface = Color(0xFFF6F7F1),
-        secondaryContainer = Color(0xFFDCEBDD)
-    )
-    MaterialTheme(colorScheme = palette) {
-        movingWorkoutId?.let { id -> MoveDialog(coach, id, onClose = { movingWorkoutId = null }) }
-        Surface(Modifier.fillMaxSize()) {
-            if (settings) {
-                SettingsScreen(coach, state, refreshVersion, testEnvironment, onOpenTest, onClose = { settings = false }, onDataReplaced = { notice ->
-                    dataGeneration++; dataNotice = notice; settings = false; history = false; reporting = false
-                    selectedWorkoutId = null; movingWorkoutId = null; reportId = null; reportWorkoutId = null; planningError = null
-                    editing = coach.snapshot().goal == null; editingProfile = coach.snapshot().profile == null
-                })
-            } else if (reporting) {
-                ReportScreen(coach, reportWorkoutId, reportId, onClose = { reporting = false }, onSaved = {
-                    reporting = false; history = true
-                })
-            } else if (history) {
-                HistoryScreen(coach, state, onClose = { history = false }, onReport = { workoutId, existingId ->
-                    reportWorkoutId = workoutId; reportId = existingId; reporting = true
-                }, onMove = { movingWorkoutId = it })
-            } else if (selectedWorkoutId != null) {
-                WorkoutDetailScreen(state, selectedWorkoutId!!, coach.today(), onClose = { selectedWorkoutId = null }, onReport = { id ->
-                    reportWorkoutId = id; reportId = state.reports.find { it.workoutId == id }?.id; reporting = true
-                }, onMove = { movingWorkoutId = it })
-            } else if (state.block != null && !editing && !editingProfile) {
-                PlanDashboard(state, coach.today(), coach.policySettings(), onDetail = {
-                    coach.savePlanDetail(it)
-
-                }, onEditGoal = { editing = true }, onEditProfile = { editingProfile = true },
-                    onHistory = { history = true }, onReport = { workoutId ->
-                        reportWorkoutId = workoutId; reportId = state.reports.find { it.workoutId == workoutId }?.id; reporting = true
-                    }, onDiscomfortAnswer = { id, accept ->
-                        coach.respondToDiscomfort(id, accept)
-                    }, onResolveDiscomfort = { id, area ->
-                        planningError = runCatching { coach.resolveDiscomfort(id, area) }.exceptionOrNull()?.message
-                        if (planningError == null) dataNotice = "$area follow-up marked resolved. Your original report stays in History."
-                    }, onContinue = { id ->
-                        planningError = runCatching { coach.continueBlock(id) }.exceptionOrNull()?.message
-                    }, error = planningError, onMove = { movingWorkoutId = it }, onSettings = { settings = true }, notice = dataNotice)
-            } else {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().safeDrawingPadding()
-                    .imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text("RUNNING COACH", style = MaterialTheme.typography.labelLarge, color = palette.primary)
-                if (editingProfile && !editing) {
-                    TextButton(onClick = { editingProfile = false }) { Text("Back") }
-                    Text("Training preferences", style = MaterialTheme.typography.headlineMedium)
-                } else {
-                    Text("A goal worth\nrunning toward.", style = MaterialTheme.typography.headlineLarge)
-                    Text("A plan that fits your days. Feedback that shapes your next run.")
+    BackHandler(enabled = route !in listOf("training", "setup", "log") && !drawer.isOpen) { route = trainingRoute() }
+    CoachTheme(state.preferences.theme) {
+        ModalNavigationDrawer(drawerState = drawer, drawerContent = {
+            ModalDrawerSheet {
+                Text("RUNNING COACH", Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge)
+                listOf("training" to "Training", "dashboard" to "Dashboard", "history" to "Run history",
+                    "preferences" to "Goal & training", "settings" to "Settings").forEach { (key, label) ->
+                    NavigationDrawerItem(label = { Text(label) }, selected = route == key || key == "training" && route == "setup",
+                        onClick = { navigate(key) }, modifier = Modifier.padding(horizontal = 12.dp))
                 }
-                dataNotice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-                TextButton(onClick = { settings = true }) { Text("Settings and data") }
-                if (!editingProfile || editing) {
-                if (editing || state.goal == null) {
-                    key(dataGeneration, state.goal?.toString()) {
-                    GoalForm(state.goal) { goal ->
-                        coach.saveGoal(goal)
-
-                        editing = false
-                    }
-                    }
-                } else {
-                    val goal = state.goal!!
-                    Card {
-                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("YOUR GOAL", style = MaterialTheme.typography.labelLarge)
-                            Text(goal.distance.label, style = MaterialTheme.typography.headlineMedium)
-                            Text("in ${goal.targetSeconds / 60} min ${goal.targetSeconds % 60} sec")
-                            Text(goal.deadline?.let { "Target date: $it" } ?: "Flexible timeline")
-                            Text("Goal saved on this phone.")
-                            OutlinedButton(onClick = { editing = true }) { Text("Edit goal") }
-                        }
-                    }
-                }
-                }
-                if (!editing && state.goal != null) {
-                    if (editingProfile) {
-                        key(dataGeneration, state.profile?.toString()) {
-                        ProfileForm(state.profile) { profile ->
-                            coach.saveProfile(profile)
-
-                            editingProfile = false
-                        }
-                        }
-                    } else if (state.profile == null) {
-                        OutlinedButton(onClick = { editingProfile = true }) { Text("Set training preferences") }
-                    } else {
-                        Card {
-                            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("YOUR TRAINING DAYS", style = MaterialTheme.typography.labelLarge)
-                                Text(state.profile!!.availableMinutes.keys.sorted().joinToString(" · ") { dayName(it) })
-                                Text("Longer run: ${dayName(state.profile!!.longRunDay)}")
-                                Text("Preferences saved. You can update them anytime.")
-                                OutlinedButton(onClick = { editingProfile = true }) { Text("Edit training preferences") }
+                Spacer(Modifier.weight(1f))
+                Text(if (testEnvironment) "TEST runner · separate data" else "Offline · data stays on this phone", Modifier.padding(24.dp), style = MaterialTheme.typography.bodySmall)
+            }
+        }) {
+            Scaffold(topBar = { TopAppBar(title = { Text(when (route) {
+                "dashboard" -> "Dashboard"; "history" -> "Run history"; "settings" -> "Settings";
+                "preferences", "goal", "profile" -> "Goal & training"; "log" -> "Log run";
+                "workout" -> "Your workout"; "setup" -> "Set up your plan"; else -> "Training"
+            }) }, navigationIcon = {
+                IconButton(onClick = { scope.launch { drawer.open() } }, modifier = Modifier.semantics { contentDescription = "Open menu" }) { Text("☰", style = MaterialTheme.typography.headlineSmall) }
+            }) }) { padding ->
+                Surface(Modifier.fillMaxSize().padding(padding)) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
+                        error?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
+                        Box(Modifier.weight(1f)) {
+                            key(dataGeneration) {
+                                when (route) {
+                                    "settings" -> SettingsScreen(coach, state, refreshVersion, testEnvironment, onOpenTest,
+                                        onClose = { route = trainingRoute() }, onDataReplaced = {
+                                            dataGeneration++; notice = it; latestDraft = null; workoutId = null; reportId = null; focusReportId = null
+                                            route = trainingRoute(); reviewOpen = false
+                                        })
+                                    "dashboard" -> DashboardScreen(coach, state, onReport = { id ->
+                                        val r = coach.snapshot().reports.firstOrNull { it.id == id }
+                                        if (r != null) openLog(r.workoutId, r.id)
+                                    }, onLog = { openLog(null) }, onHistory = { route = "history" })
+                                    "history" -> HistoryScreen(coach, state, onClose = { route = trainingRoute() },
+                                        onReport = { link, id -> openLog(link, id) }, onMove = { moving = it })
+                                    "log" -> ReportScreen(coach, workoutId, reportId,
+                                        onClose = { route = trainingRoute(); latestDraft = null }, onSaved = { route = trainingRoute() },
+                                        onDraftChange = { latestDraft = it }, onExited = ::leaveLog)
+                                    "workout" -> WorkoutDetailScreen(state, workoutId.orEmpty(), coach.today(), onClose = { route = trainingRoute() },
+                                        onReport = { id -> openLog(id, id?.let { link -> state.reports.find { it.workoutId == link }?.id }) }, onMove = { moving = it })
+                                    "preferences" -> PreferencesOverview(state, onGoal = { route = "goal" }, onProfile = { route = "profile" })
+                                    "goal" -> EditorFrame("Your goal", onBack = { route = "preferences" }) {
+                                        key(state.goal) { GoalForm(state.goal) { coach.saveGoal(it); route = "preferences" } }
+                                    }
+                                    "profile" -> EditorFrame("Training preferences", onBack = { route = "preferences" }) {
+                                        key(state.profile) { ProfileForm(state.profile) { coach.saveProfile(it); route = "preferences" } }
+                                    }
+                                    "setup" -> SetupFlow(coach, state, notice, onCreated = { route = "training" })
+                                    else -> if (state.block == null) SetupFlow(coach, state, notice, onCreated = { route = "training" }) else
+                                        PlanDashboard(state, coach.today(), notice, focusReportId,
+                                            onLog = { id -> openLog(id, id?.let { link -> state.reports.find { it.workoutId == link }?.id }) },
+                                            onEditReport = { r -> openLog(r.workoutId, r.id) }, onMove = { moving = it },
+                                            onReview = { reviewOpen = true }, onContinue = { id ->
+                                                error = runCatching { coach.continueBlock(id) }.exceptionOrNull()?.message
+                                            })
+                                }
                             }
                         }
-                        planningError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        Button(onClick = {
-                            planningError = runCatching {
-                                coach.generatePlan()
-
-                            }.exceptionOrNull()?.message
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Create my training block") }
+                    }
                     }
                 }
-                Text("Your data stays on this phone.", style = MaterialTheme.typography.bodySmall)
-            }
-            }
             }
         }
+        BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
+        moving?.let { id -> MoveDialog(coach, id, onClose = { moving = null }) }
+        if (route != "log") DiscomfortDialogs(coach, state, reviewOpen, onClose = { reviewOpen = false })
+    }
+}
+
+@Composable
+private fun PreferencesOverview(state: CoachState, onGoal: () -> Unit, onProfile: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("Your goal", style = MaterialTheme.typography.titleLarge)
+        Text(state.goal?.let { "${it.distance.label} in ${formatRunTime(it.targetSeconds)}" } ?: "No goal selected")
+        OutlinedButton(onClick = onGoal) { Text("Edit goal") }
+        HorizontalDivider()
+        Text("Starting level and availability", style = MaterialTheme.typography.titleLarge)
+        Text("Current performance, weekly volume, available days and full-session limits.")
+        OutlinedButton(onClick = onProfile) { Text("Training preferences") }
+    }
+}
+
+@Composable
+internal fun EditorFrame(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = onBack) { Text("Back") }
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        content()
+    }
+}
+
+@Composable
+private fun SetupFlow(coach: TrainingCoach, state: CoachState, notice: String?, onCreated: () -> Unit) {
+    var step by rememberSaveable { mutableIntStateOf(if (state.goal == null) 0 else if (state.profile == null) 1 else 3) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = step > 0) { step--; error = null }
+    val labels = listOf("Goal", "Starting level", "Days and limits", "Plan preview")
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (step > 0) TextButton(onClick = { step--; error = null }) { Text("Back") }
+        Text("${step + 1} of 4 · ${labels[step]}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        notice?.let { Text(it) }
+        when (step) {
+            0 -> key(state.goal) { GoalForm(state.goal, saveLabel = "Next: starting level") { coach.saveGoal(it); step = 1 } }
+            1 -> key(state.profile) { ProfileForm(state.profile, section = "level", saveLabel = "Next: days and limits") { coach.saveProfile(it); step = 2 } }
+            2 -> key(state.profile) { ProfileForm(state.profile, section = "days", saveLabel = "Preview training block") { coach.saveProfile(it); step = 3 } }
+            3 -> {
+                val preview = remember(state.goal, state.profile, coach.today()) { runCatching { coach.previewPlan() } }
+                Text("Your provisional plan", style = MaterialTheme.typography.headlineMedium)
+                preview.getOrNull()?.let { plan ->
+                    Text("${plan.block.startDate} — ${plan.block.endDate}")
+                    Text(plan.block.description)
+                    Text("${plan.workouts.size} sessions · your first week", style = MaterialTheme.typography.titleMedium)
+                    plan.workouts.take(3).forEach { WorkoutCard(it, coach.today()) }
+                    Button(onClick = { error = runCatching { coach.generatePlan(); onCreated() }.exceptionOrNull()?.message }, modifier = Modifier.fillMaxWidth()) { Text("Create my training block") }
+                }
+                preview.exceptionOrNull()?.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { step = 2 }) { Text("Edit days and limits") }
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("Your data stays on this phone. No account needed.", style = MaterialTheme.typography.bodySmall)
     }
 }
 
 private fun dayName(day: Int): String = DayOfWeek.of(day).getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
 @Composable
-private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) {
+private fun ProfileForm(profile: RunnerProfile?, section: String = "all", saveLabel: String = "Save training preferences", save: (RunnerProfile) -> Unit) {
     var selected by rememberSaveable { mutableStateOf(profile?.availableMinutes?.keys?.toList() ?: listOf(2, 4, 7)) }
     var limits by rememberSaveable { mutableStateOf((1..7).associateWith { (profile?.availableMinutes?.get(it) ?: if (it == 7) 60 else 45).toString() }) }
     var longRun by rememberSaveable { mutableIntStateOf(profile?.longRunDay ?: 7) }
@@ -184,6 +210,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
         })
     }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    if (section != "days") {
     Text("Starting level", style = MaterialTheme.typography.titleLarge)
     Text("Your current level sets the starting workload. Add a recent finishing time and current weekly distance. If either is unknown, the plan starts with walk/run training. These are current performances, not your goal times.")
     OutlinedTextField(
@@ -201,6 +228,8 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
         )
     }
 
+    }
+    if (section != "level") {
     Text("Make room for running", style = MaterialTheme.typography.titleLarge)
     Text("Choose available days and your full-session time limits. Mark your preferred longer-run day.")
     (1..7).forEach { day ->
@@ -220,6 +249,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
             }
         }
     }
+    }
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     Button(onClick = {
         error = runCatching {
@@ -234,7 +264,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
             }
             save(RunnerProfile(days, longRun, km, known))
         }.exceptionOrNull()?.message
-    }, modifier = Modifier.fillMaxWidth()) { Text("Save training preferences") }
+    }, modifier = Modifier.fillMaxWidth()) { Text(saveLabel) }
 }
 
 fun parsePerformance(value: String): Int {
@@ -253,7 +283,7 @@ fun parsePerformance(value: String): Int {
 }
 
 @Composable
-private fun GoalForm(goal: Goal?, save: (Goal) -> Unit) {
+private fun GoalForm(goal: Goal?, saveLabel: String = "Save running goal", save: (Goal) -> Unit) {
     var distance by rememberSaveable { mutableStateOf(goal?.distance ?: GoalDistance.TEN_K) }
     var minutes by rememberSaveable { mutableStateOf(((goal?.targetSeconds ?: 2700) / 60).toString()) }
     var seconds by rememberSaveable { mutableStateOf(((goal?.targetSeconds ?: 2700) % 60).toString()) }
@@ -293,5 +323,5 @@ private fun GoalForm(goal: Goal?, save: (Goal) -> Unit) {
             require(date == null || runCatching { LocalDate.parse(date) }.isSuccess) { "Use YYYY-MM-DD for the target date." }
             save(Goal(distance, total.toInt(), date))
         }.exceptionOrNull()?.message
-    }, modifier = Modifier.fillMaxWidth()) { Text("Save running goal") }
+    }, modifier = Modifier.fillMaxWidth()) { Text(saveLabel) }
 }

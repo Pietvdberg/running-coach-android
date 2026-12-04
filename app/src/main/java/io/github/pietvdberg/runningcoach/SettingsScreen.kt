@@ -37,6 +37,24 @@ fun SettingsScreen(coach: TrainingCoach, state: CoachState, refreshVersion: Int,
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TextButton(onClick = onClose) { Text("Back") }
             Text("Settings and data", style = MaterialTheme.typography.headlineMedium)
+            Text("Appearance", style = MaterialTheme.typography.titleLarge)
+            ThemeMode.entries.forEach { mode ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(state.preferences.theme == mode, role = Role.RadioButton,
+                    onValueChange = { coach.setAppearance(mode) }), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(state.preferences.theme == mode, onClick = null)
+                    Text(when (mode) { ThemeMode.SYSTEM -> "Follow system"; ThemeMode.LIGHT -> "Light"; ThemeMode.DARK -> "Dark" })
+                }
+            }
+            HorizontalDivider()
+            Text("Training detail", style = MaterialTheme.typography.titleLarge)
+            Text("Choose how much of your plan is shown on Training. Day and week views also show upcoming training days without details.")
+            listOf(PlanDetail.DAY to "Today", PlanDetail.WEEK to "Next 7 days", PlanDetail.ALL to "All known trainings").forEach { (detail, label) ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(state.preferences.detail == detail, role = Role.RadioButton,
+                    onValueChange = { coach.savePlanDetail(detail) }), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(state.preferences.detail == detail, onClick = null); Text(label)
+                }
+            }
+            HorizontalDivider()
             if (testEnvironment) {
                 Text("TEST environment: real reminders and Android permission changes are disabled. All data controls below apply only to the test runner.")
             } else {

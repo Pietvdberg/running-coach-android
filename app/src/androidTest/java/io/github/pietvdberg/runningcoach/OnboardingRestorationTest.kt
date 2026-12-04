@@ -27,12 +27,14 @@ class OnboardingRestorationTest {
                 coach.saveGoal(Goal(GoalDistance.TEN_K, 2700))
                 val restoration = StateRestorationTester(compose)
                 restoration.setContent { CoachScreen(coach) }
-                compose.onNodeWithText("Thu max minutes").performScrollTo().performTextReplacement("37")
                 compose.onNodeWithText("5 km finishing time").performScrollTo().performTextReplacement("25:00")
 
                 restoration.emulateSavedInstanceStateRestore()
 
-                compose.onNodeWithText("Save training preferences").performScrollTo().performClick()
+                compose.onNodeWithText("Next: days and limits").performScrollTo().performClick()
+                compose.onNodeWithText("Thu max minutes").performScrollTo().performTextReplacement("37")
+                restoration.emulateSavedInstanceStateRestore()
+                compose.onNodeWithText("Preview training block").performScrollTo().performClick()
                 compose.waitForIdle()
                 val profile = coach.snapshot().profile!!
                 assertEquals(37, profile.availableMinutes[4])

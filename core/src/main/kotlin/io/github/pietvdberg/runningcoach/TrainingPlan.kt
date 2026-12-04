@@ -7,8 +7,12 @@ import kotlinx.serialization.Serializable
 @Serializable enum class WorkoutKind { WALK_RUN, EASY, LONG_RUN, QUALITY }
 @Serializable enum class SegmentPhase { WARM_UP, MAIN, RECOVERY, COOL_DOWN }
 @Serializable enum class PlanDetail { DAY, WEEK, ALL }
+@Serializable enum class ThemeMode { SYSTEM, LIGHT, DARK }
+data class PlanPreview(val block: TrainingBlock, val workouts: List<Workout>)
+
 @Serializable data class AppPreferences(val detail: PlanDetail = PlanDetail.DAY,
-    val remindersEnabled: Boolean = false, val reminderTime: String = "08:00")
+    val remindersEnabled: Boolean = false, val reminderTime: String = "08:00",
+    val theme: ThemeMode = ThemeMode.SYSTEM, val dashboardDays: Int = 7)
 
 @Serializable
 data class WorkoutSegment(val instruction: String, val durationSeconds: Int, val phase: SegmentPhase)

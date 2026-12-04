@@ -31,14 +31,14 @@ class PlanningExperienceTest {
                 coach.generatePlan()
                 compose.setContent { CoachScreen(coach) }
                 compose.onAllNodesWithText("Jog easily", substring = true).assertCountEquals(0)
-                compose.onNodeWithText("All").performClick()
+                compose.trainingDetail("All known trainings")
                 compose.onAllNodesWithText("Jog easily", substring = true).onFirst().performScrollTo().assertIsDisplayed()
                 compose.waitForIdle()
                 val file = java.io.File(context.getExternalFilesDir(null), "planning-prototype.png")
                 file.outputStream().use { output ->
                     compose.onNodeWithTag("plan-content").captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, output)
                 }
-                compose.onNodeWithText("Day").performClick()
+                compose.trainingDetail("Today")
                 compose.onAllNodesWithText("Jog easily", substring = true).assertCountEquals(0)
                 assertEquals(PlanDetail.DAY, coach.snapshot().preferences.detail)
             }

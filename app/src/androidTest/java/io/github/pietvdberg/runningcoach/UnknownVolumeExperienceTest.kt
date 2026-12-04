@@ -22,9 +22,11 @@ class UnknownVolumeExperienceTest {
                 coach.saveGoal(Goal(GoalDistance.TEN_K, 2700))
                 compose.setContent { CoachScreen(coach) }
                 compose.onNodeWithText("5 km finishing time").performScrollTo().performTextReplacement("25:00")
-                compose.onNodeWithText("Save training preferences").performScrollTo().performClick()
+                compose.onNodeWithText("Next: days and limits").performScrollTo().performClick()
+                compose.onNodeWithText("Preview training block").performScrollTo().performClick()
+                assertNull(coach.snapshot().block)
                 compose.onNodeWithText("Create my training block").performScrollTo().performClick()
-                compose.onNodeWithText("All").performClick()
+                compose.trainingDetail("All known trainings")
                 compose.onAllNodesWithText("Walk / run introduction").onFirst().performScrollTo().assertIsDisplayed()
                 assertNull(coach.snapshot().profile!!.weeklyKm)
                 assertEquals(1500, coach.snapshot().profile!!.performances.single().elapsedSeconds)

@@ -21,7 +21,8 @@ data class ReportInput(
     val deviation: String? = null,
     val unfinished: Boolean = false,
     val context: EffortContext = EffortContext.UNANSWERED,
-    val discomfort: List<Discomfort> = emptyList()
+    val discomfort: List<Discomfort> = emptyList(),
+    val declaredType: RunType? = null
 )
 
 @Serializable
@@ -38,7 +39,8 @@ data class RunReport(
     val deviation: String? = null,
     val unfinished: Boolean = false,
     val context: EffortContext = EffortContext.UNANSWERED,
-    val discomfort: List<Discomfort> = emptyList()
+    val discomfort: List<Discomfort> = emptyList(),
+    val declaredType: RunType? = null
 ) {
     val comparable: Boolean get() {
         val upper = prescribedWorkout?.expectedRpeMax ?: return false

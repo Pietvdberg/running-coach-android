@@ -1,6 +1,6 @@
 # Running Coach UI/UX Redesign Specification
 
-Status: reviewable specification, not implemented. Synthesized from UX interview answers A1–A28. This is the contract for the proposed redesign; existing coaching policy remains authoritative. Two material interpretations are called out in Further Notes before implementation.
+Status: confirmed implementation contract. Synthesized from UX interview answers A1–A28; the owner confirmed the two automatic-save defaults and authorized implementation. Existing coaching policy remains authoritative.
 
 ## Problem Statement
 
@@ -101,9 +101,9 @@ Provide a workout-first Training home and hamburger navigation to other destinat
 - Log actual distance, whole-session elapsed time and overall RPE on one short screen. Never prefill actual measurements from the prescribed workout. Preset occurrence metadata stays editable.
 - Use a discrete 1–10 slider with an explicit unrated state. An untouched or cleared slider stores unknown, not a middle or zero value. Explain the existing scale consistently and provide accessible adjustment semantics.
 - Distance is required for automatic completion. All other supplied values must also be valid; an invalid optional field is retained in a draft rather than dropped. Duration and RPE are not made mandatory.
-- Proposed interpretation: an explicit Save completed run retains the prior ability to complete with unknown measurements. Whether the owner's new distance requirement also applies to that explicit action needs confirmation; preserve legacy unknown values regardless.
+- Confirmed: an explicit Save completed run retains the prior ability to complete with unknown measurements. Required positive distance applies to automatic completion; preserve legacy unknown values.
 - Leaving through intentional Back/screen navigation commits an eligible new log once. Otherwise retain a local draft and clearly say Draft saved. Do not commit merely because the final field became valid.
-- Proposed interruption default: backgrounding, a call, screen lock, rotation or process restoration preserves a draft rather than making a new completion. This requires confirmation of the intended meaning of leaving the screen.
+- Confirmed: backgrounding, a call, screen lock, rotation or process restoration preserves a draft rather than making a new completion. Intentional Back/screen navigation is the automatic-completion trigger.
 - Drafts preserve raw partially valid input and stable identities. They are separate from completed reports and cannot influence adherence, progression, achievement or dashboard totals. Only changes require a draft; opening/closing an unchanged report creates no revision.
 - Resume a matching draft when logging that session again. Manual-run drafts remain distinct from scheduled reports. Existing completed reports stay committed while edits are drafted separately; valid edits retain normal history.
 - Explicit Discard bypasses automatic completion. Do not auto-commit on deletion, backup replacement or environment switching. Clear or retain drafts only under the relevant confirmed data action.
@@ -169,12 +169,12 @@ Provide a workout-first Training home and hamburger navigation to other destinat
 
 Implementation is tracked by [GitHub issue #5](https://github.com/Pietvdberg/running-coach-android/issues/5) and the OpenSpec change `redesign-runner-ui-ux`.
 
-### Decisions that still require confirmation
+### Confirmed automatic-save decisions
 
-1. **Distance scope:** the owner selected distance as required in the auto-save discussion. This spec proposes applying that requirement to automatic completion while retaining explicit completion-only reports. Requiring distance for every new explicit completion would change the earlier optional-measurement contract.
-2. **Interruption scope:** the owner selected saving when leaving the screen. This spec proposes treating intentional Back/navigation as a completion trigger and retaining a draft on calls/background/lock/restoration. Completing on every background event would be a different behavior.
+1. **Distance scope:** the owner selected distance as required in the auto-save discussion. The owner confirmed applying it to automatic completion while retaining explicit completion-only reports.
+2. **Interruption scope:** the owner selected saving when leaving the screen. The owner confirmed intentional Back/navigation as the completion trigger and draft retention on calls/background/lock/restoration.
 
-The proposed menu labels, Fast classification, optional manual type and navigation-after-auto-save behavior are synthesis defaults, not separately accepted interview answers. They are explicit here for review rather than silently treated as settled decisions.
+The owner confirmed the synthesis defaults before implementation, including menu labels, Fast classification, optional manual type and navigation-after-auto-save behavior. The interview record distinguishes their origin from individually answered questions.
 
 ### Provenance
 

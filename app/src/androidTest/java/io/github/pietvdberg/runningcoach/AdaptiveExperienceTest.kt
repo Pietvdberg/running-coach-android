@@ -32,7 +32,7 @@ class AdaptiveExperienceTest {
                 coach.saveReport(report)
                 val refresh = mutableIntStateOf(0)
                 compose.setContent { CoachScreen(coach, refresh.intValue) }
-                compose.onNodeWithText("Week").performClick()
+                compose.trainingDetail("Next 7 days")
                 compose.onNodeWithText("Easy replacement").performScrollTo().assertIsDisplayed()
                 compose.onAllNodesWithText(prescribed.title).assertCountEquals(0)
                 assertEquals(prescribed.durationSeconds * 80 / 100, coach.snapshot().workouts.first { it.id == prescribed.id }.durationSeconds)

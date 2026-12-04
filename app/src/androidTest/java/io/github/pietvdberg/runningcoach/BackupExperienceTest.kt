@@ -52,7 +52,7 @@ class BackupExperienceTest {
         val owner = object : ActivityResultRegistryOwner { override val activityResultRegistry = registry }
         try {
             compose.setContent { CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) { CoachScreen(coach) } }
-            compose.onNodeWithText("Settings and data").performClick()
+            compose.destination("Settings")
             compose.onNodeWithText("Export backup file").performScrollTo().performClick()
             compose.waitUntil(10000) { compose.onAllNodesWithText("Backup saved", substring = true).fetchSemanticsNodes().isNotEmpty() }
             val backup = context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
@@ -72,7 +72,7 @@ class BackupExperienceTest {
                 .setData(Uri.parse("runningcoach://test-running-coach/review")), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
             assertNull(weekly)
             assertEquals(backup, context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() })
-            compose.onNodeWithText("Settings and data").performScrollTo().performClick()
+            compose.destination("Settings")
             compose.onNodeWithText("Import backup file").performScrollTo().performClick()
             compose.waitUntil(10000) { compose.onAllNodesWithText("Replace current phone data?").fetchSemanticsNodes().isNotEmpty() }
             assertNull(coach.snapshot().goal)

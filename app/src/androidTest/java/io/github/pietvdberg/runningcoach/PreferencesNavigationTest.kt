@@ -26,6 +26,7 @@ class PreferencesNavigationTest {
                 coach.generatePlan()
                 val before = coach.snapshot()
                 compose.setContent { CoachScreen(coach) }
+                compose.destination("Goal & training")
                 compose.onNodeWithText("Training preferences").performClick()
                 compose.onNodeWithText("Back").assertIsDisplayed()
                 compose.onNodeWithText("Starting level").assertIsDisplayed()
@@ -50,8 +51,8 @@ class PreferencesNavigationTest {
                 coach.saveGoal(Goal(GoalDistance.TEN_K, 2700))
                 compose.setContent { CoachScreen(coach) }
                 compose.onNodeWithText("Back").assertIsDisplayed().performClick()
-                compose.onNodeWithText("YOUR GOAL").assertIsDisplayed()
-                compose.onNodeWithText("Set training preferences").performScrollTo().performClick()
+                compose.onNodeWithText("Choose your distance").assertIsDisplayed()
+                compose.onNodeWithText("Next: starting level").performScrollTo().performClick()
                 compose.onNodeWithText("Starting level").assertIsDisplayed()
                 assertNull(coach.snapshot().profile)
             }
