@@ -129,8 +129,8 @@ The default view shows today in detail. A persistent preference also allows week
 
 ### Plan presentation and reminder behaviour
 
-- Provide three persisted visibility modes: day detail (default), week detail, and all known workouts in detail.
-- In day/week modes, show training-day markers for the two calendar weeks following the current week, without workout details. Visibility preferences do not delete or alter workouts.
+- Provide three persisted visibility modes: day detail (default), rolling week detail (today through today+6, clarified by the owner on 4 December 2026), and all known workouts in detail.
+- In day/week modes, show training-day markers for the two calendar weeks following the current week, excluding dates already shown in detail. Markers reveal no workout details. Visibility preferences do not delete or alter workouts.
 - Explain future changes alongside the affected workout or review. Retain the completed prescription and report history even when the goal changes.
 - Schedule one local notification on each training day at the configured local time, containing the run of the day. Tapping opens the applicable workout.
 - The notification should contain a concise current workout summary; lengthy repetitions remain readable in the app.
@@ -147,7 +147,7 @@ The default view shows today in detail. A persistent preference also allows week
 - Record occurrence date/time, original feedback-entry time, and edit time separately. An edit does not make an older workout a newly performed session.
 - Assume planned interval structure was followed unless specified otherwise. This supports interpreting workout intent; it must never fabricate measured repetitions, split paces, distance, duration, or RPE.
 - Capture deviations and unfinished-session reasons. Ask short contextual follow-ups for unexpected effort and flags; an interruption caused by lack of time is not automatically evidence of failed fitness.
-- Capture affected area, new/recurring/worsening status, acute characteristics, and unresolved/resolved follow-up state for discomfort reports. A pain-resolution acknowledgement does not imply medical clearance.
+- Capture affected area, new/recurring/worsening status, acute characteristics, and unresolved/resolved follow-up state for discomfort reports. Offer direct, confirmed resolution per report/affected area from its plan alert, preserving the original evidence and edits. A pain-resolution acknowledgement does not imply medical clearance.
 - Proposed support for the agreed phrase "any reported run": allow a manual run report without a scheduled workout. It can supply measured achievement evidence, but lacks an expected workout RPE unless explicitly linked and therefore cannot be assumed comparable for adaptation.
 - Require actual distance and total elapsed duration for achievement eligibility. A report covering at least the goal distance within the target elapsed duration may qualify; never extrapolate a shorter run, use inferred interval splits, or subtract recoveries to claim achievement.
 - Offer achievement confirmation, then record the runner's acknowledgement. A completion-only report cannot qualify. If a qualifying report is later edited so it no longer meets the goal, show the discrepancy and request reconfirmation rather than silently maintaining an inconsistent claim.

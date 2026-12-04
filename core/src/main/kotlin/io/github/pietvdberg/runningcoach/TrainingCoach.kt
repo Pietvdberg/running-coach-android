@@ -130,6 +130,16 @@ class TrainingCoach(
         commitReviewed(answered)
     }
 
+    @Synchronized fun resolveDiscomfort(reportId: String, area: String) {
+        val report = requireNotNull(state.reports.find { it.id == reportId }) { "Run report not found." }
+        val key = area.areaRecordKey()
+        val flag = requireNotNull(report.discomfort.find { it.area.areaRecordKey() == key }) { "Affected area not found in this report." }
+        if (flag.resolved) return
+        saveReport(ReportInput(report.id, report.workoutId, report.occurredAt, report.distanceKm, report.elapsedSeconds,
+            report.rpe, report.deviation, report.unfinished, report.context,
+            report.discomfort.map { if (it.area.areaRecordKey() == key) it.copy(resolved = true) else it }))
+    }
+
     @Synchronized fun reviewDue() {
         val reviewed = TrainingPolicy.review(state, today(), clock.instant().toString(), clock.zone)
         if (reviewed != state) commit(reviewed.copy(updatedAt = clock.instant().toString()))

@@ -73,3 +73,7 @@ The specification and initial change design label implementation choices, includ
 ## Prototype feedback — 4 December 2026
 
 The owner requested visible Back navigation in training preferences, an interactive TEST/ADMIN environment, and discoverable starting-level input. The existing optional current performance/weekly-volume model is retained and moved into a prominent Starting level section. The test environment uses separate persistent local state and a simulated date, reuses ordinary workflows, offers synthetic demo/reset controls and never delivers real reminders. It is not a backend or privileged account. See `test-environment.md` and the `improve-preferences-and-add-test-mode` OpenSpec change.
+
+## Rolling Week and direct follow-up — 4 December 2026
+
+The owner clarified that Week means the upcoming seven days, including today, rather than the current calendar week. Its detailed window is now today through today+6; calendar-week training reviews still run after Sunday. Training-day markers outside that window keep the existing two-following-calendar-weeks horizon. The owner also requested a way to resolve discomfort/pain alerts: each unresolved report/area offers a confirmation action from the plan, preserving history and applying normal policy reevaluation without bulk clearing unrelated flags.

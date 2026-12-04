@@ -15,3 +15,9 @@ Report submission now reviews feedback atomically with its future prescription c
 A workout with a completed-run report cannot be marked skipped: edit its report instead. This prevents a skipped session and active completed report from contradicting each other. Unreported sessions can be marked skipped without creating a backlog.
 
 Unfinished sessions do not justify increases. After the runner confirms that effort itself explains stopping while attempting the planned session, a qualifying exceptional-effort report can support an easier replacement. Conditions, illness, lack of time and unexplained deviations do not establish that comparison. Suspended prescriptions have no usable expected-effort comparison or assumed interval structure; actual distance/time still independently support runner-confirmed achievement.
+
+## Resolve a discomfort alert
+
+On the plan, every unresolved area/report now has a **Resolve follow-up** button. Check the named area and run date, then choose **Confirm resolved**. Cancel keeps the alert and training unchanged. Resolving marks only that report's flag; if the same area was reported on multiple runs, review each unresolved report separately. Other areas remain unresolved.
+
+The measurements, original entry and prescribed workout are retained, and the previous report is added to edit history. Existing training rules are reevaluated: a remaining acute flag still supports suspension, while unrelated unresolved flags still block increases. Resolution does not force an immediate increase. History → Edit report / follow-up can reopen a flag if needed.

@@ -84,6 +84,9 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
                         reportWorkoutId = workoutId; reportId = state.reports.find { it.workoutId == workoutId }?.id; reporting = true
                     }, onDiscomfortAnswer = { id, accept ->
                         coach.respondToDiscomfort(id, accept)
+                    }, onResolveDiscomfort = { id, area ->
+                        planningError = runCatching { coach.resolveDiscomfort(id, area) }.exceptionOrNull()?.message
+                        if (planningError == null) dataNotice = "$area follow-up marked resolved. Your original report stays in History."
                     }, onContinue = { id ->
                         planningError = runCatching { coach.continueBlock(id) }.exceptionOrNull()?.message
                     }, error = planningError, onMove = { movingWorkoutId = it }, onSettings = { settings = true }, notice = dataNotice)

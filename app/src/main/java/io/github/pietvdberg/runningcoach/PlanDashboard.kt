@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 fun PlanDashboard(
     state: CoachState, today: LocalDate, policy: PolicySettings, onDetail: (PlanDetail) -> Unit,
     onEditGoal: () -> Unit, onEditProfile: () -> Unit,
-    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit, error: String?, onMove: (String) -> Unit, onSettings: () -> Unit, notice: String?
+    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onResolveDiscomfort: (String, String) -> Unit, onContinue: (String) -> Unit, error: String?, onMove: (String) -> Unit, onSettings: () -> Unit, notice: String?
 ) {
     val detail = state.preferences.detail
     val listState = rememberLazyListState()
@@ -30,14 +30,14 @@ fun PlanDashboard(
     val weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val detailedEnd = when (detail) {
         PlanDetail.DAY -> today
-        PlanDetail.WEEK -> weekStart.plusDays(6)
+        PlanDetail.WEEK -> today.plusDays(6)
         PlanDetail.ALL -> LocalDate.MAX
     }
     val visible = state.workouts.filter {
         val date = LocalDate.parse(it.date)
         when (detail) {
             PlanDetail.DAY -> date == today
-            PlanDetail.WEEK -> date >= weekStart && date <= detailedEnd
+            PlanDetail.WEEK -> date >= today && date <= detailedEnd
             PlanDetail.ALL -> true
         }
     }
@@ -79,9 +79,9 @@ fun PlanDashboard(
                 }
                 item {
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    ReviewCards(state, policy, today, onDiscomfortAnswer, onContinue)
+                    ReviewCards(state, policy, today, onDiscomfortAnswer, onResolveDiscomfort, onContinue)
                 }
-                item { Text(when (detail) { PlanDetail.DAY -> "Today · ${formatRunDate(today)}"; PlanDetail.WEEK -> "This week"; PlanDetail.ALL -> "All known training" }, style = MaterialTheme.typography.titleLarge) }
+                item { Text(when (detail) { PlanDetail.DAY -> "Today · ${formatRunDate(today)}"; PlanDetail.WEEK -> "Next 7 days · ${formatRunDate(today)} — ${formatRunDate(detailedEnd)}"; PlanDetail.ALL -> "All known training" }, style = MaterialTheme.typography.titleLarge) }
                 if (visible.isEmpty()) item {
                     Text(if (detail == PlanDetail.DAY) "Rest day. Your next training day is shown below." else "No training scheduled in this view.")
                 }

@@ -2,13 +2,27 @@ package io.github.pietvdberg.runningcoach
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
 
 @Composable
-fun ReviewCards(state: CoachState, policy: PolicySettings, today: LocalDate, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit) {
+fun ReviewCards(state: CoachState, policy: PolicySettings, today: LocalDate, onDiscomfortAnswer: (String, Boolean) -> Unit, onResolveDiscomfort: (String, String) -> Unit, onContinue: (String) -> Unit) {
+    var selectedReport by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedArea by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = state.reports.find { it.id == selectedReport }
+    val selectedFlag = selected?.discomfort?.find { it.area == selectedArea && !it.resolved }
+    if (selected != null && selectedFlag != null) AlertDialog(onDismissRequest = { selectedReport = null; selectedArea = null },
+        title = { Text("Resolve ${selectedFlag.area} follow-up?") },
+        text = { Text("Run on ${formatRunDate(Instant.parse(selected.occurredAt).atZone(ZoneId.systemDefault()).toLocalDate())}. Confirm that you consider this follow-up resolved. Only this report's affected area will be marked resolved; other flags stay unchanged. The original report remains in history and training restrictions will be reviewed.") },
+        confirmButton = { TextButton(onClick = {
+            onResolveDiscomfort(selected.id, selectedFlag.area); selectedReport = null; selectedArea = null
+        }) { Text("Confirm resolved") } },
+        dismissButton = { TextButton(onClick = { selectedReport = null; selectedArea = null }) { Text("Cancel") } })
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         state.weeklyReviews.lastOrNull()?.let { review ->
             Card(Modifier.fillMaxWidth()) {
@@ -28,8 +42,22 @@ fun ReviewCards(state: CoachState, policy: PolicySettings, today: LocalDate, onD
                 }
             }
         }
-        val unresolved = state.reports.flatMap { it.discomfort }.filterNot { it.resolved }.map { it.area }.distinct()
-        if (unresolved.isNotEmpty()) Text("Unresolved discomfort: ${unresolved.joinToString()}. Edit the affected run reports in History to update follow-up. Automatic increases are blocked.", color = MaterialTheme.colorScheme.error)
+        val unresolved = state.reports.filter { report -> report.discomfort.any { !it.resolved } }
+        if (unresolved.isNotEmpty()) {
+            Text("Unresolved discomfort", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+            Text("Unresolved flags block automatic increases. Update each affected report when its follow-up is resolved.")
+            unresolved.sortedByDescending { it.occurredAt }.forEach { report ->
+                report.discomfort.filterNot { it.resolved }.forEach { flag ->
+                    OutlinedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(flag.area, style = MaterialTheme.typography.titleMedium)
+                            Text("Run on ${formatRunDate(Instant.parse(report.occurredAt).atZone(ZoneId.systemDefault()).toLocalDate())} · ${flag.course.name.lowercase()}")
+                            TextButton(onClick = { selectedReport = report.id; selectedArea = flag.area }) { Text("Resolve follow-up") }
+                        }
+                    }
+                }
+            }
+        }
         state.discomfortProposals.filter { it.evidenceValid && !it.resolved && it.accepted == null }.forEach { proposal ->
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
