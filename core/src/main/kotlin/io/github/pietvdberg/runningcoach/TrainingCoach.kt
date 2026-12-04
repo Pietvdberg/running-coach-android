@@ -43,6 +43,15 @@ data class CoachState(
     val reports: List<RunReport> = emptyList(),
     val reportHistory: List<ReportRevision> = emptyList(),
     val achievements: List<Achievement> = emptyList(),
+    val adaptationBaselines: List<Workout> = emptyList(),
+    val effortResponses: List<EffortResponse> = emptyList(),
+    val effortResponseHistory: List<EffortResponse> = emptyList(),
+    val planningWarnings: List<String> = emptyList(),
+    val blockAssessments: List<BlockAssessment> = emptyList(),
+    val discomfortProposals: List<DiscomfortProposal> = emptyList(),
+    val patternResponses: List<PatternResponse> = emptyList(),
+    val weeklyReviews: List<WeeklyReview> = emptyList(),
+    val weeklyReviewHistory: List<WeeklyReview> = emptyList(),
     val preferences: AppPreferences = AppPreferences()
 )
 
@@ -61,13 +70,30 @@ class TrainingCoach(
     fun today(): LocalDate = LocalDate.now(clock)
     fun now(): java.time.Instant = clock.instant()
     fun zone(): java.time.ZoneId = clock.zone
+    fun policySettings(): PolicySettings = PolicySettings.current
 
     @Synchronized fun markSkipped(workoutId: String) {
         require(state.workouts.any { it.id == workoutId }) { "Workout not found." }
         require(state.reports.none { it.workoutId == workoutId }) { "This session has a completed-run report. Edit that report instead of marking the run skipped." }
         val changed = state.workouts.map { if (it.id == workoutId) it.copy(status = CompletionState.SKIPPED) else it }
         if (changed == state.workouts) return
-        commit(state.copy(workouts = changed, updatedAt = clock.instant().toString()))
+        commitReviewed(state.copy(workouts = changed, updatedAt = clock.instant().toString()))
+    }
+
+    @Synchronized fun respondToDiscomfort(proposalId: String, acceptEasierWeek: Boolean) {
+        val proposal = requireNotNull(state.discomfortProposals.find { it.id == proposalId }) { "Follow-up not found." }
+        require(proposal.evidenceValid) { "This follow-up's evidence has changed. Review the current reports." }
+        if (proposal.accepted == acceptEasierWeek) return
+        val now = clock.instant().toString()
+        val answered = state.copy(discomfortProposals = state.discomfortProposals.map {
+            if (it.id == proposalId) it.copy(answers = it.answers + DiscomfortAnswer(acceptEasierWeek, now)) else it
+        }, updatedAt = now)
+        commitReviewed(answered)
+    }
+
+    @Synchronized fun reviewDue() {
+        val reviewed = TrainingPolicy.review(state, today(), clock.instant().toString(), clock.zone)
+        if (reviewed != state) commit(reviewed.copy(updatedAt = clock.instant().toString()))
     }
 
     @Synchronized fun canConfirmAchievement(reportId: String): Boolean = state.goal?.let { goal ->
@@ -100,17 +126,18 @@ class TrainingCoach(
             input.deviation?.trim()?.takeIf { it.isNotEmpty() }, input.unfinished, input.context,
             input.discomfort.map { it.copy(area = it.area.trim()) })
         if (previous == report) {
-            if (workout != null && workout.status != CompletionState.COMPLETED) commit(state.copy(
+            if (workout != null && workout.status != CompletionState.COMPLETED) commitReviewed(state.copy(
                 workouts = state.workouts.map { if (it.id == workout.id) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now))
             return previous
         }
         val changed = if (previous == null) report else report.copy(editedAt = now)
-        commit(state.copy(reports = state.reports.filterNot { it.id == input.id } + changed,
+        val reported = state.copy(reports = state.reports.filterNot { it.id == input.id } + changed,
             achievements = state.achievements.map {
                 if (it.reportId == changed.id && it.revokedAt == null && !changed.meets(it.goal)) it.copy(revokedAt = now) else it
             },
             reportHistory = state.reportHistory + listOfNotNull(previous?.let { ReportRevision(it, now) }),
-            workouts = state.workouts.map { if (it.id == input.workoutId) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now))
+            workouts = state.workouts.map { if (it.id == input.workoutId) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now)
+        commitReviewed(reported)
         return changed
     }
 
@@ -122,12 +149,36 @@ class TrainingCoach(
     @Synchronized fun trainingPaces(): TrainingPaces? =
         state.profile?.performances?.maxByOrNull { it.distanceMetres }?.let(ZonedPaces::fromPerformance)
 
+    @Synchronized fun continueBlock(previousBlockId: String): TrainingBlock {
+        val previous = requireNotNull(state.block) { "Create a first training block before continuing." }
+        if (previous.id != previousBlockId) {
+            require(state.blockHistory.any { it.id == previousBlockId }) { "Training block not found." }
+            return previous
+        }
+        require(today() > LocalDate.parse(previous.endDate)) { "The current block is still active." }
+        val profile = requireNotNull(state.profile)
+        val (block, generated) = ZonedPlanner.generate(requireNotNull(state.goal), profile, today())
+        val lastWeek = state.workouts.filter { it.blockId == previous.id }.groupBy { LocalDate.parse(it.date).weekStart() }.maxByOrNull { it.key }?.value.orEmpty()
+        val target = lastWeek.sumOf { it.durationSeconds }
+        val nextWorkouts = generated.groupBy { LocalDate.parse(it.date).weekStart() }.values.flatMap { week ->
+            val resized = ZonedPlanner.resizeWeek(week, target, profile)
+                ?: error("A complete continuation does not fit the current level. Revise availability or the goal; the current history is preserved.")
+            resized.map { it.copy(explanation = "Explicit continuation at the current duration level after block reassessment. ${it.explanation.orEmpty()}") }
+        }
+        val now = clock.instant().toString()
+        val assessed = assessBlock(state, today(), now, clock.zone)
+        val next = assessed.copy(block = block, blockHistory = state.blockHistory + previous,
+            workouts = state.workouts + nextWorkouts, adaptationBaselines = state.adaptationBaselines + nextWorkouts, updatedAt = now)
+        commitReviewed(next)
+        return block
+    }
+
     @Synchronized fun generatePlan(): TrainingBlock {
         state.block?.let { return it }
         val goal = requireNotNull(state.goal) { "Save your goal first." }
         val profile = requireNotNull(state.profile) { "Save your training preferences first." }
         val (block, workouts) = ZonedPlanner.generate(goal, profile, LocalDate.now(clock))
-        commit(state.copy(block = block, workouts = workouts, updatedAt = clock.instant().toString()))
+        commitReviewed(state.copy(block = block, workouts = workouts, updatedAt = clock.instant().toString()))
         return block
     }
 
@@ -140,7 +191,7 @@ class TrainingCoach(
         val now = clock.instant().toString()
         val next = if (state.block != null) rebuildFuture(goal, state.profile!!, "Goal changed; future training updated.")
             else state.copy(goal = goal)
-        commit(next.copy(goalHistory = state.goalHistory + listOfNotNull(state.goal?.let { GoalRevision(it, now) }), updatedAt = now))
+        commitReviewed(next.copy(goalHistory = state.goalHistory + listOfNotNull(state.goal?.let { GoalRevision(it, now) }), updatedAt = now))
     }
 
     @Synchronized fun saveProfile(profile: RunnerProfile) {
@@ -166,7 +217,7 @@ class TrainingCoach(
         }) { "Today's existing planned session does not fit the new availability. Keep today's time limit or update preferences after this session; the current plan has been kept." }
         val next = if (state.block != null) rebuildFuture(state.goal!!, profile, "Training preferences changed; future training updated.")
             else state.copy(profile = profile)
-        commit(next.copy(updatedAt = clock.instant().toString()))
+        commitReviewed(next.copy(updatedAt = clock.instant().toString()))
     }
 
     private fun rebuildFuture(goal: Goal, profile: RunnerProfile, reason: String): CoachState {
@@ -181,15 +232,26 @@ class TrainingCoach(
         val nearest = previousWeeks.entries.minByOrNull {
             kotlin.math.abs(java.time.temporal.ChronoUnit.DAYS.between(currentWeek, it.key))
         }?.value
-        val capped = nearest?.let { ZonedPlanner.limitWeeklyDuration(generated, it.sumOf { workout -> workout.durationSeconds }) } ?: generated
+        val baselineById = state.adaptationBaselines.associateBy { it.id }
+        val approvedLevel = state.weeklyReviews.lastOrNull { LocalDate.parse(it.weekStart) <= currentWeek }?.targetSeconds
+            ?: nearest?.sumOf { workout -> (baselineById[workout.id] ?: workout).durationSeconds }
+        val capped = approvedLevel?.let { ZonedPlanner.limitWeeklyDuration(generated, it) } ?: generated
         val future = capped.filterNot { workout ->
             LocalDate.parse(workout.date) == today && retained.any { it.date == workout.date }
         }.map { it.copy(explanation = "$reason ${it.explanation.orEmpty()}") }
+        val combined = retained + future
+        require(future.all { candidate -> combined.none { other ->
+            other.id != candidate.id && other.status != CompletionState.SKIPPED &&
+                kotlin.math.abs(java.time.temporal.ChronoUnit.DAYS.between(LocalDate.parse(candidate.date), LocalDate.parse(other.date))) < 2
+        } }) { "The revised schedule needs a rest day between sessions, including retained sessions around today. Choose different available days or a later block start; the current plan has been kept." }
         return state.copy(goal = goal, profile = profile, block = block,
             workouts = (retained + future).sortedBy { it.date },
+            adaptationBaselines = (retained + future).sortedBy { it.date },
             blockHistory = state.blockHistory + listOfNotNull(state.block),
             prescriptionHistory = state.prescriptionHistory + replaced.map { PrescriptionRevision(it, now, reason) })
     }
+
+    private fun commitReviewed(next: CoachState) = commit(TrainingPolicy.review(next, today(), clock.instant().toString(), clock.zone))
 
     private fun commit(next: CoachState) {
         store.write(Json.encodeToString(next))

@@ -23,27 +23,27 @@ Checkboxes record verified implementation progress. Planning artifact completion
 ## 3. Daily experience and manual reporting
 
 - [x] 3.1 Implement day-detail default, week detail and all-known-workouts detail; verify persisted switching and training-day-only markers for the following two weeks in limited modes.
-- [ ] 3.2 Render complete workout structure and expected effort with rule explanations; verify changed prescriptions replace obsolete instructions on screen.
+- [x] 3.2 Render complete workout structure and expected effort with rule explanations; verify changed prescriptions replace obsolete instructions on screen.
 - [x] 3.3 Implement completed/skipped/unknown states and optional distance, whole-session elapsed duration and RPE; verify past unreported sessions remain unknown and completion-only reports fabricate no values.
 - [x] 3.4 Explain the overall 1–10 RPE scale and whole-session totals in reporting; verify input bounds and retain occurrence, original entry and edit timestamps.
 - [x] 3.5 Add interval-followed assumptions, deviations and unfinished-session context; verify changed sessions are not automatically treated as comparable evidence.
 - [x] 3.6 Add discomfort area/course/acute flags and short follow-up/resolution state; verify unrelated areas remain distinct and flags persist through restart.
-- [ ] 3.7 Add manual unscheduled reports, report edits and measured achievement confirmation; verify qualifying performance, missing measurements and corrected achievement evidence through workflow scenarios.
+- [x] 3.7 Add manual unscheduled reports, report edits and measured achievement confirmation; verify qualifying performance, missing measurements and corrected achievement evidence through workflow scenarios.
 - [x] 3.8 Document report meanings and assumptions; verify examples use elapsed whole-session totals without inferred interval split measurements.
 
 ## 4. Explainable adaptation policy
 
-- [ ] 4.1 Create versioned policy data and review expected overall-session RPE mappings for the imported catalogue; verify unmapped workouts cannot support effort-based increases and preserve the provisional-policy label.
-- [ ] 4.2 Implement post-report review and Monday review with catch-up/deduplication; verify controlled-clock scenarios including missed execution and repeated processing.
-- [ ] 4.3 Implement minimum feedback, 80% completion and no-unresolved-flag gates; verify one detailed report and two-of-three completion both prevent increases.
-- [ ] 4.4 Implement the 5% weekly duration cap with no simultaneous pace/frequency increase; verify a 120-minute eligible baseline cannot produce more than 126 minutes and rounding cannot bypass the cap.
-- [ ] 4.5 Implement contextual follow-up and the exceptional-effort response; verify a qualifying RPE 9 report against a 3–4 range changes a forthcoming 40-minute demanding session to 32 minutes easy without moving rest days.
-- [ ] 4.6 Implement the two-of-last-three effort pattern and 10% coming-week reduction; verify qualifying three-report evidence, insufficient history, comparable-report filtering and no stacked percentages.
-- [ ] 4.7 Implement isolated mild-discomfort handling and same-area recurrence within 14 days; verify an isolated mild flag alone does not reduce training and a recurring pattern prompts follow-up/easier-week proposal.
-- [ ] 4.8 Implement acute pain restrictions, action precedence and explicit follow-up state; verify a single qualifying flag suspends demanding workouts and is not cleared automatically at a weekly boundary.
-- [ ] 4.9 Apply adjustments to valid future workout components with evidence-linked explanations; verify completed prescriptions remain unchanged and repeated submissions cannot compound changes.
-- [ ] 4.10 Add block-end reassessment from actual reports; verify insufficient evidence maintains level without a goal-achievement forecast.
-- [ ] 4.11 Document actual policy mappings, thresholds and known limitations; verify every accepted worked example through the application boundary and link results to the policy version.
+- [x] 4.1 Create versioned policy data and review expected overall-session RPE mappings for the imported catalogue; verify unmapped workouts cannot support effort-based increases and preserve the provisional-policy label.
+- [x] 4.2 Implement post-report review and Monday review with catch-up/deduplication; verify controlled-clock scenarios including missed execution and repeated processing.
+- [x] 4.3 Implement minimum feedback, 80% completion and no-unresolved-flag gates; verify one detailed report and two-of-three completion both prevent increases.
+- [x] 4.4 Implement the 5% weekly duration cap with no simultaneous pace/frequency increase; verify a 120-minute eligible baseline cannot produce more than 126 minutes and rounding cannot bypass the cap.
+- [x] 4.5 Implement contextual follow-up and the exceptional-effort response; verify a qualifying RPE 9 report against a 3–4 range changes a forthcoming 40-minute demanding session to 32 minutes easy without moving rest days.
+- [x] 4.6 Implement the two-of-last-three effort pattern and 10% coming-week reduction; verify qualifying three-report evidence, insufficient history, comparable-report filtering and no stacked percentages.
+- [x] 4.7 Implement isolated mild-discomfort handling and same-area recurrence within 14 days; verify an isolated mild flag alone does not reduce training and a recurring pattern prompts follow-up/easier-week proposal.
+- [x] 4.8 Implement acute pain restrictions, action precedence and explicit follow-up state; verify a single qualifying flag suspends demanding workouts and is not cleared automatically at a weekly boundary.
+- [x] 4.9 Apply adjustments to valid future workout components with evidence-linked explanations; verify completed prescriptions remain unchanged and repeated submissions cannot compound changes.
+- [x] 4.10 Add block-end reassessment from actual reports; verify insufficient evidence maintains level without a goal-achievement forecast.
+- [x] 4.11 Document actual policy mappings, thresholds and known limitations; verify every accepted worked example through the application boundary and link results to the policy version.
 
 ## 5. Scheduling and local notifications
 

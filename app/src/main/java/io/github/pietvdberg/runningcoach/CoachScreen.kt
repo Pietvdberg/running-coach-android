@@ -19,8 +19,12 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun CoachScreen(coach: TrainingCoach) {
+fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
     var state by remember { mutableStateOf(coach.snapshot()) }
+    LaunchedEffect(coach, refreshVersion) {
+        coach.reviewDue()
+        state = coach.snapshot()
+    }
     var editing by rememberSaveable { mutableStateOf(state.goal == null) }
     var editingProfile by rememberSaveable { mutableStateOf(state.profile == null) }
     var planningError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -48,13 +52,17 @@ fun CoachScreen(coach: TrainingCoach) {
                     reportWorkoutId = workoutId; reportId = existingId; reporting = true
                 }, onChange = { state = coach.snapshot() })
             } else if (state.block != null && !editing && !editingProfile) {
-                PlanDashboard(state, coach.today(), onDetail = {
+                PlanDashboard(state, coach.today(), coach.policySettings(), onDetail = {
                     coach.savePlanDetail(it)
                     state = coach.snapshot()
                 }, onEditGoal = { editing = true }, onEditProfile = { editingProfile = true },
                     onHistory = { history = true }, onReport = { workoutId ->
                         reportWorkoutId = workoutId; reportId = state.reports.find { it.workoutId == workoutId }?.id; reporting = true
-                    })
+                    }, onDiscomfortAnswer = { id, accept ->
+                        coach.respondToDiscomfort(id, accept); state = coach.snapshot()
+                    }, onContinue = { id ->
+                        planningError = runCatching { coach.continueBlock(id); state = coach.snapshot() }.exceptionOrNull()?.message
+                    }, error = planningError)
             } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(

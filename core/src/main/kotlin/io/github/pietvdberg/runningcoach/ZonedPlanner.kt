@@ -38,7 +38,7 @@ internal object ZonedPlanner {
             Workout(blockId = block.id, date = start.plusWeeks(week.toLong()).plusDays(day - 1L).toString(),
                 sourceId = "REC-002", title = "Walk / run introduction",
                 segments = ZonedCatalogue.introductorySegments(minOf(Int.MAX_VALUE.toLong(), profile.availableMinutes.getValue(day).toLong() * 60).toInt()),
-                kind = WorkoutKind.WALK_RUN, expectedRpeMin = 2, expectedRpeMax = 4,
+                kind = WorkoutKind.WALK_RUN, expectedRpeMin = PolicySettings.current.expectedRpe["REC-002"]?.first(), expectedRpeMax = PolicySettings.current.expectedRpe["REC-002"]?.last(),
                 explanation = "Beginner pathway: no performance baseline is assumed. Expected effort is a provisional prototype setting.")
         } }
         return block to workouts
@@ -65,8 +65,8 @@ internal object ZonedPlanner {
             val kind = when { source.startsWith("LR-") -> WorkoutKind.LONG_RUN; source.startsWith("FAR-") -> WorkoutKind.QUALITY; else -> WorkoutKind.EASY }
             Workout(blockId = block.id, date = start.plusDays(day - 1L).toString(), sourceId = source,
                 title = ZonedCatalogue.title(source), segments = segments, kind = kind,
-                expectedRpeMin = if (kind == WorkoutKind.QUALITY) 6 else 3,
-                expectedRpeMax = when (kind) { WorkoutKind.QUALITY -> 8; WorkoutKind.LONG_RUN -> 5; else -> 4 },
+                expectedRpeMin = PolicySettings.current.expectedRpe[source]?.first(),
+                expectedRpeMax = PolicySettings.current.expectedRpe[source]?.last(),
                 pace = if (kind == WorkoutKind.QUALITY) paces.threshold else paces.easy,
                 explanation = "Based on current reported performance, not the desired race pace. Effort ranges are provisional prototype settings.")
         }
@@ -95,12 +95,27 @@ internal object ZonedPlanner {
             }
         }
 
+    fun resizeWeek(workouts: List<Workout>, target: Int, profile: RunnerProfile): List<Workout>? {
+        val total = workouts.sumOf { it.durationSeconds }
+        if (total == 0) return workouts
+        val fixed = workouts.sumOf { fixedDuration(it.segments) }
+        if (target <= fixed || total <= fixed) return null
+        val ratio = (target - fixed).toDouble() / (total - fixed)
+        return workouts.map { workout ->
+            val fixedPart = fixedDuration(workout.segments)
+            val cap = (profile.availableMinutes[LocalDate.parse(workout.date).dayOfWeek.value]?.toLong() ?: 0) * 60
+            val seconds = minOf(cap, fixedPart + ((workout.durationSeconds - fixedPart) * ratio).toLong()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            val segments = fitSegments(workout.segments, seconds, allowGrowth = true) ?: return null
+            workout.copy(segments = segments)
+        }
+    }
+
     private fun isFixed(segment: WorkoutSegment) = segment.phase == SegmentPhase.WARM_UP || segment.phase == SegmentPhase.COOL_DOWN
     private fun fixedDuration(segments: List<WorkoutSegment>) = segments.filter(::isFixed).sumOf { it.durationSeconds }
 
-    private fun fitSegments(segments: List<WorkoutSegment>, maximum: Int): List<WorkoutSegment>? {
+    private fun fitSegments(segments: List<WorkoutSegment>, maximum: Int, allowGrowth: Boolean = false): List<WorkoutSegment>? {
         val total = segments.sumOf { it.durationSeconds }
-        if (total <= maximum) return segments
+        if (total <= maximum && !allowGrowth) return segments
         val fixed = fixedDuration(segments)
         if (maximum <= fixed) return null
         val ratio = (maximum - fixed).toDouble() / (total - fixed)

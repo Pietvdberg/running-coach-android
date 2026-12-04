@@ -23,7 +23,8 @@ data class TrainingBlock(
 )
 
 @Serializable data class GoalRevision(val goal: Goal, val replacedAt: String)
-@Serializable data class PrescriptionRevision(val previous: Workout, val changedAt: String, val reason: String)
+@Serializable data class PrescriptionRevision(val previous: Workout, val changedAt: String, val reason: String,
+    val evidenceIds: List<String> = emptyList(), val policyVersion: String? = null)
 
 @Serializable
 data class Workout(
@@ -39,7 +40,9 @@ data class Workout(
     val status: CompletionState = CompletionState.UNKNOWN,
     val pace: PaceRange? = null,
     val revision: Int = 1,
-    val explanation: String? = null
+    val explanation: String? = null,
+    val suspended: Boolean = false,
+    val policyVersion: String = "prototype-1"
 ) {
     val durationSeconds: Int get() = segments.sumOf { it.durationSeconds }
 }

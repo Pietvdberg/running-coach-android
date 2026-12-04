@@ -248,4 +248,18 @@ class TrainingCoachTest {
         assertEquals(before, tuesday.snapshot())
     }
 
+    @Test fun `preference changes cannot schedule a new run adjacent to todays retained session`() {
+        val file = Files.createTempDirectory("coach-test").resolve("state.json")
+        val coach = TrainingCoach(FileStateStore(file), clock)
+        coach.saveGoal(Goal(GoalDistance.TEN_K, 2700))
+        coach.saveProfile(RunnerProfile(mapOf(1 to 45, 3 to 45, 5 to 60), 5))
+        coach.generatePlan()
+        val before = coach.snapshot()
+        val conflict = assertThrows(IllegalArgumentException::class.java) {
+            coach.saveProfile(RunnerProfile(mapOf(1 to 45, 2 to 45, 4 to 45, 7 to 90), 7))
+        }
+        assertTrue(conflict.message!!.contains("rest day"))
+        assertEquals(before, coach.snapshot())
+    }
+
 }

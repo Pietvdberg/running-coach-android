@@ -22,6 +22,7 @@ import java.util.UUID
 @Composable
 fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, onClose: () -> Unit, onSaved: () -> Unit) {
     val state = coach.snapshot()
+    val policy = coach.policySettings()
     val existing = state.reports.find { it.id == reportId }
     val workout = state.workouts.find { it.id == workoutId }
     val initialTime = existing?.let { Instant.parse(it.occurredAt).atZone(coach.zone()) } ?: coach.now().atZone(coach.zone())
@@ -58,11 +59,12 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
             Text("Overall session effort · 1–10", style = MaterialTheme.typography.titleMedium)
             Text("1–2 very easy · 3–4 easy · 5–6 moderate/hard · 7–8 very hard · 9–10 near-maximal/maximal. Rate the entire session shortly afterward; you can edit later.")
             OutlinedTextField(rpe, { rpe = it }, label = { Text("Overall RPE (optional)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
-            Text("Prescribed interval structure is assumed followed unless you describe a change. This does not imply any measured splits.", style = MaterialTheme.typography.bodySmall)
+            Text(if (workout?.suspended == true) "This prescription was suspended. Record what you actually did; no planned interval structure is assumed."
+                else "Prescribed interval structure is assumed followed unless you describe a change. This does not imply any measured splits.", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(deviation, { deviation = it }, label = { Text("What changed from the plan? (optional)") }, modifier = Modifier.fillMaxWidth())
             CheckRow("Could not finish the intended session", unfinished) { unfinished = it }
             val upper = existing?.prescribedWorkout?.expectedRpeMax ?: workout?.expectedRpeMax
-            if (unfinished || context != EffortContext.UNANSWERED || ((rpe.toIntOrNull() ?: 0) >= (upper ?: 10) + 2)) {
+            if (unfinished || context != EffortContext.UNANSWERED || ((rpe.toIntOrNull() ?: 0) >= (upper ?: 10) + policy.unexpectedEffortExcess)) {
                 Text("What best explains the unexpected effort or unfinished session?", style = MaterialTheme.typography.titleMedium)
                 EffortContext.entries.forEach { option ->
                     Row(verticalAlignment = Alignment.CenterVertically) {

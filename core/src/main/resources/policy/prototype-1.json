@@ -1,0 +1,22 @@
+{
+  "version": "prototype-1",
+  "minimumDetailedReports": 2,
+  "minimumCompletionPercent": 80,
+  "maximumIncreasePercent": 5,
+  "exceptionalMinimumRpe": 9,
+  "unexpectedEffortExcess": 2,
+  "exceptionalReductionPercent": 20,
+  "patternWindow": 3,
+  "patternCount": 2,
+  "weeklyReductionPercent": 10,
+  "recurrenceDays": 14,
+  "recurrenceCount": 2,
+  "expectedRpe": {
+    "REC-002": [2, 4],
+    "REC-001": [3, 4],
+    "END-013": [3, 4],
+    "LR-014": [3, 5],
+    "LR-013": [3, 5],
+    "FAR-010": [6, 8]
+  }
+}

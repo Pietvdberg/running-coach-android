@@ -53,7 +53,9 @@ fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
                             var expanded by remember { mutableStateOf(false) }
                             TextButton(onClick = { expanded = !expanded }) { Text("${if (expanded) "Hide" else "Show"} ${revisions.size} prior report revisions") }
                             if (expanded) revisions.forEach { revision ->
-                                Text("Replaced ${revision.changedAt}: ${revision.previous.distanceKm ?: "unknown"} km, ${revision.previous.elapsedSeconds?.let(::formatRunTime) ?: "unknown time"}, RPE ${revision.previous.rpe ?: "unknown"}", style = MaterialTheme.typography.bodySmall)
+                                Text("Occurred ${revision.previous.occurredAt} · replaced ${revision.changedAt}: ${revision.previous.distanceKm ?: "unknown"} km, ${revision.previous.elapsedSeconds?.let(::formatRunTime) ?: "unknown time"}, RPE ${revision.previous.rpe ?: "unknown"}", style = MaterialTheme.typography.bodySmall)
+                                revision.previous.deviation?.let { Text("Previous deviation: $it", style = MaterialTheme.typography.bodySmall) }
+                                revision.previous.discomfort.forEach { flag -> Text("${flag.area}: ${flag.course.name.lowercase()}, ${if (flag.resolved) "resolved" else "unresolved"}", style = MaterialTheme.typography.bodySmall) }
                             }
                         }
                     }
@@ -65,6 +67,13 @@ fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
                     Column(Modifier.padding(16.dp)) {
                         Text("${workout.date} · ${workout.title}")
                         Text("${workout.status.name.lowercase()} · prescribed ${formatRunTime(workout.durationSeconds)}")
+                        var showPrescription by remember { mutableStateOf(false) }
+                        TextButton(onClick = { showPrescription = !showPrescription }) { Text(if (showPrescription) "Hide prescribed session" else "Show prescribed session") }
+                        if (showPrescription && workout.suspended) Text("This prescription was suspended; no demanding workout instructions are active.")
+                        if (showPrescription && !workout.suspended) {
+                            Text("Expected overall RPE ${workout.expectedRpeMin ?: "unknown"}–${workout.expectedRpeMax ?: "unknown"}")
+                            workout.segments.forEach { Text("${it.instruction} · ${formatRunTime(it.durationSeconds)}") }
+                        }
                         if (state.reports.none { it.workoutId == workout.id }) {
                             TextButton(onClick = { onReport(workout.id, null) }) { Text("Record completed run") }
                         }
@@ -73,6 +82,23 @@ fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
                         }) { Text("Mark skipped") }
                     }
                 }
+            }
+            if (state.prescriptionHistory.isNotEmpty()) item { Text("Prescription changes", style = MaterialTheme.typography.titleLarge) }
+            items(state.prescriptionHistory.asReversed()) { revision ->
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("${revision.previous.date} · ${revision.previous.title}")
+                        Text(revision.reason)
+                        Text("Replaced ${revision.changedAt}", style = MaterialTheme.typography.bodySmall)
+                        var expanded by remember { mutableStateOf(false) }
+                        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide prior instructions" else "Show prior instructions") }
+                        if (expanded) revision.previous.segments.forEach { Text("${it.instruction} · ${formatRunTime(it.durationSeconds)}") }
+                    }
+                }
+            }
+            if (state.weeklyReviews.isNotEmpty()) item {
+                Text("Weekly reviews", style = MaterialTheme.typography.titleLarge)
+                state.weeklyReviews.asReversed().forEach { Text("${it.weekStart} review decision: ${it.explanation}") }
             }
             if (state.goalHistory.isNotEmpty()) item {
                 Text("Previous goals", style = MaterialTheme.typography.titleLarge)

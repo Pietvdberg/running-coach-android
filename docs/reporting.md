@@ -10,6 +10,8 @@ Only synthetic report values belong in this repository. Exported real reports re
 
 Flags retain affected area, new/recurring/worsening course, sharp/activity-limiting characteristics and resolution state. Session context distinguishes effort itself, conditions, illness, lack of time and changed workouts. Unexpected effort is not comparable for automatic adjustment until the runner confirms that it reflects effort while following the plan. Unscheduled runs have no invented expected RPE. Skipping keeps the workout identity and any prior report without adding future make-up sessions.
 
-The reporting increment stores this evidence; adaptation is implemented and verified separately. No automatic changes are claimed by the report screen alone.
+Report submission now reviews feedback atomically with its future prescription changes. Correction workflows re-evaluate the evidence, preserve performed sessions and retain both report and prescription history. See `training-policy.md` for the versioned rules and verification mapping.
 
 A workout with a completed-run report cannot be marked skipped: edit its report instead. This prevents a skipped session and active completed report from contradicting each other. Unreported sessions can be marked skipped without creating a backlog.
+
+Unfinished sessions do not justify increases. After the runner confirms that effort itself explains stopping while attempting the planned session, a qualifying exceptional-effort report can support an easier replacement. Conditions, illness, lack of time and unexplained deviations do not establish that comparison. Suspended prescriptions have no usable expected-effort comparison or assumed interval structure; actual distance/time still independently support runner-confirmed achievement.

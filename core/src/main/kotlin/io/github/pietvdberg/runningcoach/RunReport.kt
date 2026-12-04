@@ -42,9 +42,13 @@ data class RunReport(
 ) {
     val comparable: Boolean get() {
         val upper = prescribedWorkout?.expectedRpeMax ?: return false
-        if (prescribedWorkout.expectedRpeMin == null || deviation != null || unfinished || rpe == null) return false
+        if (prescribedWorkout.suspended) return false
+        if (prescribedWorkout.policyVersion != TrainingPolicy.VERSION) return false
+        val mapping = PolicySettings.current.expectedRpe[prescribedWorkout.sourceId] ?: return false
+        if (mapping.first() != prescribedWorkout.expectedRpeMin || mapping.last() != upper) return false
+        if (deviation != null || (unfinished && context != EffortContext.EFFORT) || rpe == null) return false
         if (context !in listOf(EffortContext.UNANSWERED, EffortContext.EFFORT)) return false
-        return rpe < upper + 2 || context == EffortContext.EFFORT
+        return rpe < upper + PolicySettings.current.unexpectedEffortExcess || context == EffortContext.EFFORT
     }
 }
 

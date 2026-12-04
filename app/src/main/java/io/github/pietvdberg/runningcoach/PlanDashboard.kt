@@ -20,9 +20,9 @@ import kotlin.math.roundToInt
 
 @Composable
 fun PlanDashboard(
-    state: CoachState, today: LocalDate, onDetail: (PlanDetail) -> Unit,
+    state: CoachState, today: LocalDate, policy: PolicySettings, onDetail: (PlanDetail) -> Unit,
     onEditGoal: () -> Unit, onEditProfile: () -> Unit,
-    onHistory: () -> Unit, onReport: (String) -> Unit
+    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit, error: String?
 ) {
     val detail = state.preferences.detail
     val listState = rememberLazyListState()
@@ -54,8 +54,8 @@ fun PlanDashboard(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(onClick = onEditGoal) { Text("Edit goal") }
                 TextButton(onClick = onEditProfile) { Text("Training preferences") }
-                TextButton(onClick = onHistory) { Text("History / log run") }
             }
+            TextButton(onClick = onHistory) { Text("History / log run") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlanDetail.entries.forEach { mode ->
                     FilterChip(selected = detail == mode, onClick = { onDetail(mode) }, label = {
@@ -72,6 +72,10 @@ fun PlanDashboard(
                             Text(state.block!!.description, style = MaterialTheme.typography.bodySmall)
                         }
                     }
+                }
+                item {
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    ReviewCards(state, policy, onDiscomfortAnswer, onContinue)
                 }
                 item { Text(when (detail) { PlanDetail.DAY -> "Today · ${formatRunDate(today)}"; PlanDetail.WEEK -> "This week"; PlanDetail.ALL -> "All known training" }, style = MaterialTheme.typography.titleLarge) }
                 if (visible.isEmpty()) item {
@@ -104,12 +108,13 @@ private fun WorkoutCard(workout: Workout, today: LocalDate) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(formatRunDate(LocalDate.parse(workout.date)), style = MaterialTheme.typography.labelLarge)
-            Text(workout.title, style = MaterialTheme.typography.titleLarge)
-            Text("${formatRunTime(workout.durationSeconds)} · ${when (workout.status) {
+            Text(if (workout.suspended) "Demanding session suspended" else workout.title, style = MaterialTheme.typography.titleLarge)
+            Text("${formatRunTime(workout.durationSeconds)} · ${if (workout.suspended) "Suspended" else when (workout.status) {
                 CompletionState.COMPLETED -> "Completed"
                 CompletionState.SKIPPED -> "Skipped"
                 CompletionState.UNKNOWN -> if (LocalDate.parse(workout.date) < today) "Unreported" else "Planned"
             }}")
+            if (!workout.suspended) {
             if (workout.expectedRpeMin != null && workout.expectedRpeMax != null) {
                 Text("Expected overall RPE: ${workout.expectedRpeMin}–${workout.expectedRpeMax} / 10")
             }
@@ -118,6 +123,7 @@ private fun WorkoutCard(workout: Workout, today: LocalDate) {
             }
             workout.segments.forEachIndexed { index, segment ->
                 Text("${index + 1}. ${segment.instruction} · ${formatRunTime(segment.durationSeconds)}")
+            }
             }
             workout.explanation?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             Text("Training material: Zoned", style = MaterialTheme.typography.labelSmall)

@@ -29,7 +29,7 @@ These mappings are app-owned provisional settings, not claims that a Zoned pace 
 | FAR-010 introductory fartlek | 6–8 |
 | TMP-002 (bundled but not currently generated) | Unmapped: cannot justify effort-based increases |
 
-Changed workout structure, unfinished sessions and conditions/illness/time explanations are not automatically comparable. Manual runs have no presumed prescription. Area comparison normalizes case and surrounding whitespace; the runner must distinguish left/right and use consistent area names. The app does not infer a diagnosis or merge unrelated areas.
+Changed structure, suspended prescriptions and conditions/illness/time explanations are not comparable. Unfinished sessions need contextual follow-up: confirmed effort can support a reduction, while unfinished sessions never justify increases. Manual runs have no presumed prescription. Area comparison normalizes case and surrounding whitespace; the runner must distinguish left/right and use consistent area names. The app does not infer a diagnosis or merge unrelated areas.
 
 ## Worked examples to verify
 
@@ -44,3 +44,23 @@ Changed workout structure, unfinished sessions and conditions/illness/time expla
 9. Reprocessing an unchanged report or weekly review produces no duplicate decision or additional reduction. Editing away the evidence re-evaluates future consequences while performed prescriptions remain in history.
 
 The block end prompts reassessment using actual reports. Insufficient evidence offers continuation at the current level and does not label the block end as goal achievement.
+
+## Implemented boundary and evidence
+
+The numeric policy and reviewed RPE mapping live in [`prototype-1.json`](../core/src/main/resources/policy/prototype-1.json). Workouts and adaptive revisions retain the policy version. Each prescription revision records its prior instructions and evidence IDs. Expected RPE is captured with the reported prescription; it is not looked up from a subsequently changed workout. Missing, unmapped, suspended or incompatible expectations cannot justify progression.
+
+[`AdaptationWorkflowTest`](../core/src/test/kotlin/io/github/pietvdberg/runningcoach/AdaptationWorkflowTest.kt) verifies the worked examples through `TrainingCoach`: 120 → 126 minutes, minimum two full reports plus 80% completion, intended RPE 8 against 6–8, contextual 40 → 32 minutes, two-of-three effort 120 → 108 minutes, unrelated areas, inclusive 14-day recurrence, acute restrictions across Monday, corrected evidence, delayed reviews and unchanged-evidence deduplication. It also checks that configuration regeneration preserves restrictions without applying an exceptional reduction twice.
+
+[`AdaptiveExperienceTest`](../app/src/androidTest/java/io/github/pietvdberg/runningcoach/AdaptiveExperienceTest.kt) verifies in Waydroid that an easier replacement actually replaces the old workout title/instructions, then that correcting the report restores the prior prescription on screen. Historical instructions remain available separately in History.
+
+## Operational details and current limits
+
+- Weeks use the injected device-local calendar. Reviews run after reports and relevant configuration changes, and catch up on app resume. Platform background scheduling is a separate remaining increment; this checkpoint does not claim closed-app execution yet.
+- A weekly review retains its original duration baseline and input fingerprint. No-feedback weeks do not accumulate increases, and old effort evidence cannot trigger another reduction on each later Monday.
+- A late first review can catch up. Once a review has already maintained the level, new midweek feedback does not initiate an increase. Clearing a flag does not initiate midweek progression. An isolated mild flag holds an already earned level instead of reducing it solely because of that flag.
+- “Demanding” means a quality or longer-run prescription. Acute restrictions suspend its active instructions; they do not erase reports or mark a run skipped. Follow-up resolution is explicit, never a weekly reset.
+- Recurrence compares distinct reports for a normalized affected-area name; the runner supplies consistent area names and left/right. The first proposal does not change load. Accepting it selects one 10% easier-week action; competing percentage actions do not stack for the same affected prescription. Later weekly reviews take over from the completed easier week.
+- Fixed warm-up/cooldown components are retained when durations change; main/recovery components are rounded downward within the aggregate cap and daily limits. If no valid structure fits, the existing level is retained rather than manufacturing an invalid session. Initial/configuration conflicts explain alternatives before committing state.
+- Explicit current-performance baselines determine training pace. Easy-run totals are not silently treated as race benchmarks, and weekly adaptation changes duration rather than raising pace or frequency. At block end, measured reports are reassessed and the app offers explicit continuation; actual achievement still requires the runner's acknowledgement.
+
+These are reviewable prototype behaviours. Source model estimates and the provisional block window do not establish physiological feasibility or promise a goal date.

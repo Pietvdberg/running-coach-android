@@ -39,3 +39,15 @@ Four Android tests pass in Waydroid API 33. The reporting UI test uses a separat
 Flags and contextual answers are persisted and editable; automatic plan adaptation remains pending. Report edits therefore do not yet apply/revert adaptive decisions. Tasks that require those decisions remain unchecked.
 
 Independent planning/reporting review found and resolved two constraint/state inconsistencies. Targeted JVM regressions passed after both were observed failing. Two reporting Android tests now pass, including restoration of a two-area discomfort draft with distinct sharp-pain flags. The structured draft saver retains these fields together. See `reviews/planning-and-reporting.md` for the separate Standards and Spec reports. The provisional policy table is recorded in `training-policy.md` ahead of its adaptive implementation.
+
+## Adaptive policy increment — 4 December 2026
+
+The two workflow test classes pass **28 JVM scenarios** (15 foundation/planning/reporting and 13 adaptation workflows, with additional parameterized cases). Debug APK assembly, test APK assembly and Android lint pass. Each new adaptive rule was observed failing its targeted workflow test before implementation; additional boundary/catch-up cases guard the combined result.
+
+**Six Android tests pass on Waydroid Android 13 / API 33**, using separate synthetic databases. The new adaptive test checks that exceptionally hard confirmed feedback replaces forthcoming instructions, that the obsolete workout title disappears, and that correcting the report restores its prior structure on screen. Existing persistence, draft-restoration, visibility, reporting and achievement tests remain green.
+
+Verified numeric examples include the 5% aggregate cap (120 → 126 minutes), 80% completion gate, two detailed reports, expected-relative effort, contextual 20% easier replacement (40 → 32), two-of-three 10% reduction (120 → 108), inclusive 14-day same-area recurrence, isolated mild-flag maintenance, acute suspension across a weekly boundary, missed-week catch-up without accumulated progression, and repeat/edited evidence without compounded changes. Regeneration is checked for retained performed prescriptions, acute restrictions, non-compounded reductions and rest-day constraints around retained sessions.
+
+The reviewable mappings, rule version, operational definitions and remaining platform limitations are recorded in `training-policy.md`. Local background reminder scheduling, rescheduling and manual backup controls remain open; this checkpoint is not full-v1 readiness.
+
+A further minimum-structure regression was observed failing after several valid reductions: the failed fit could restore the larger original template. It now preserves the existing effective prescription, records a policy/evidence-linked explanation and displays a constraint warning with alternatives. Reprocessing the unchanged conflict is idempotent.
