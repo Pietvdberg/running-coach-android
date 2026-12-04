@@ -73,3 +73,15 @@ Final independent platform review reproduced an export/import mismatch for accep
 
 
 After the review correction, the complete **40-scenario JVM suite** and all **10 Android integration/UI tests** passed again against the rebuilt APK. APK/test-APK assembly and lint pass. The original notification permission was restored to denied, the normal app restarted and its production data retained. The final APK signature verifies with the same local certificate. All **47/47** OpenSpec tasks are complete, strict validation passes and GitHub issue #1 is closed. The change remains unarchived for owner review.
+
+## Preferences and interactive test mode — 4 December 2026
+
+The missing visible preference Back control was reproduced by an Android UI assertion before the fix. Navigation now supports cancellation without changing saved profile/plan and leaving/reopening first-time preferences. Starting level is shown before availability; a 5 km / 25:00 baseline is saved as 1500 seconds using the existing current-fitness rules. Existing draft-restoration tests remain green.
+
+The full suite passes **40 JVM scenarios and 14 Android tests** on Waydroid Android 13 / API 33. Two new preference tests cover cancel/save and first setup; two environment tests cover loading a demo, entering actual distance/time/RPE through normal reporting, advancing the simulated date, reopening persisted test data, clear-test confirmation, unchanged real runner state, disabled reminder controls and routing a real-workout request out of test mode. Synthetic databases and a separate test namespace were used throughout. No production runner data was copied or cleared.
+
+Debug APK/test-APK builds and lint pass; both OpenSpec changes pass strict validation. See `test-environment.md` for entry and usage. Test mode reuses normal rules rather than bypassing them. Its simulated date and records stay separate; the production database schema and coaching policy did not change.
+
+The additional denied-notification integration run passes. Notification permission was restored to its captured pre-test state (granted), and the normal application restarted. The independent [Standards and Spec reviews](reviews/preferences-and-test-mode.md) report zero material findings. The checkpoint passed [Android CI](https://github.com/Pietvdberg/running-coach-android/actions/runs/47288816193) and [OpenSpec CI](https://github.com/Pietvdberg/running-coach-android/actions/runs/47288816998).
+
+After narrowing the system-Back handler to the visible preference editor, the rebuilt APK again passes all 14 Android tests and lint. The local private APK was replaced, signature verified, and the normal application restarted with its existing runner state and original notification permission retained. All three follow-up tasks are complete; the change remains unarchived for owner review.

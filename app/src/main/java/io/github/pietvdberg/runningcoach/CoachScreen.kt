@@ -38,7 +38,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
     var reporting by rememberSaveable { mutableStateOf(false) }
     var reportWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var reportId by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = editingProfile || (state.block != null && editing)) {
+    BackHandler(enabled = (editingProfile && !editing && state.goal != null) || (state.block != null && editing)) {
         editing = false
         editingProfile = false
     }
