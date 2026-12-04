@@ -12,6 +12,7 @@ open class CoachApplication : Application() {
     private val clockEvents = MutableStateFlow(0)
     val calendarEvents = clockEvents.asStateFlow()
     fun handlePlatformEvent() { coach.reviewDue(); coach.reconcileReminders(); clockEvents.value++ }
+    val testEnvironment: TestEnvironment by lazy { TestEnvironment(this, databaseName.removeSuffix(".db")) }
     val clock: Clock by lazy { createClock() }
     val scheduler: WorkoutReminderScheduler by lazy { WorkoutReminderScheduler(this, clock, reminderNamespace) }
     val coach: TrainingCoach by lazy { TrainingCoach(SQLiteStateStore(this, databaseName), clock, scheduler) }

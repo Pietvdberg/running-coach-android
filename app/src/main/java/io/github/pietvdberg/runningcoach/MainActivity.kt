@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         val app = application as CoachApplication
         setContent {
             val calendarEvent by app.calendarEvents.collectAsState()
-            CoachScreen(app.coach, resumeGeneration + calendarEvent, requestedWorkout, requestGeneration) { requestedWorkout = null }
+            RunnerEnvironmentHost(app.coach, app.testEnvironment, resumeGeneration + calendarEvent, requestedWorkout, requestGeneration) { requestedWorkout = null }
         }
     }
     override fun onNewIntent(intent: Intent) {

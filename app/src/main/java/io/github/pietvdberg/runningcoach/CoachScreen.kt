@@ -20,7 +20,7 @@ import java.util.Locale
 
 @Composable
 fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutId: String? = null,
-    requestVersion: Int = 0, onRequestConsumed: () -> Unit = {}) {
+    requestVersion: Int = 0, testEnvironment: Boolean = false, onOpenTest: (() -> Unit)? = null, onRequestConsumed: () -> Unit = {}) {
     val state by coach.states.collectAsState()
     var dataGeneration by rememberSaveable { mutableIntStateOf(0) }
     var dataNotice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -38,7 +38,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
     var reporting by rememberSaveable { mutableStateOf(false) }
     var reportWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var reportId by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = state.block != null && (editing || editingProfile)) {
+    BackHandler(enabled = editingProfile || (state.block != null && editing)) {
         editing = false
         editingProfile = false
     }
@@ -58,7 +58,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
         movingWorkoutId?.let { id -> MoveDialog(coach, id, onClose = { movingWorkoutId = null }) }
         Surface(Modifier.fillMaxSize()) {
             if (settings) {
-                SettingsScreen(coach, state, refreshVersion, onClose = { settings = false }, onDataReplaced = { notice ->
+                SettingsScreen(coach, state, refreshVersion, testEnvironment, onOpenTest, onClose = { settings = false }, onDataReplaced = { notice ->
                     dataGeneration++; dataNotice = notice; settings = false; history = false; reporting = false
                     selectedWorkoutId = null; movingWorkoutId = null; reportId = null; reportWorkoutId = null; planningError = null
                     editing = coach.snapshot().goal == null; editingProfile = coach.snapshot().profile == null
@@ -95,10 +95,16 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text("RUNNING COACH", style = MaterialTheme.typography.labelLarge, color = palette.primary)
-                Text("A goal worth\nrunning toward.", style = MaterialTheme.typography.headlineLarge)
-                Text("A plan that fits your days. Feedback that shapes your next run.")
+                if (editingProfile && !editing) {
+                    TextButton(onClick = { editingProfile = false }) { Text("Back") }
+                    Text("Training preferences", style = MaterialTheme.typography.headlineMedium)
+                } else {
+                    Text("A goal worth\nrunning toward.", style = MaterialTheme.typography.headlineLarge)
+                    Text("A plan that fits your days. Feedback that shapes your next run.")
+                }
                 dataNotice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
                 TextButton(onClick = { settings = true }) { Text("Settings and data") }
+                if (!editingProfile || editing) {
                 if (editing || state.goal == null) {
                     key(dataGeneration, state.goal?.toString()) {
                     GoalForm(state.goal) { goal ->
@@ -120,8 +126,9 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
                         }
                     }
                 }
+                }
                 if (!editing && state.goal != null) {
-                    if (editingProfile || state.profile == null) {
+                    if (editingProfile) {
                         key(dataGeneration, state.profile?.toString()) {
                         ProfileForm(state.profile) { profile ->
                             coach.saveProfile(profile)
@@ -129,6 +136,8 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
                             editingProfile = false
                         }
                         }
+                    } else if (state.profile == null) {
+                        OutlinedButton(onClick = { editingProfile = true }) { Text("Set training preferences") }
                     } else {
                         Card {
                             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -172,6 +181,23 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
         })
     }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    Text("Starting level", style = MaterialTheme.typography.titleLarge)
+    Text("Your current level sets the starting workload. Add a recent finishing time below, or leave times blank for a beginner walk/run plan. These are current performances, not your goal times.")
+    OutlinedTextField(
+        weekly, { weekly = it }, label = { Text("Current weekly distance in km (optional)") },
+        supportingText = { Text("Leave blank if unknown. Enter 0 if you currently don't run.") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+    Text("Enter a finishing time in minutes or mm:ss. Leave all blank to start with a beginner pathway.")
+    SUPPORTED_PERFORMANCE_METRES.forEach { metres ->
+        OutlinedTextField(
+            performances.getValue(metres), { performances = performances + (metres to it) },
+            label = { Text("${metres / 1000} km finishing time") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
     Text("Make room for running", style = MaterialTheme.typography.titleLarge)
     Text("Choose available days and your full-session time limits. Mark your preferred longer-run day.")
     (1..7).forEach { day ->
@@ -190,21 +216,6 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
                 RadioButton(selected = longRun == day, onClick = { longRun = day }, enabled = day in selected)
             }
         }
-    }
-    OutlinedTextField(
-        weekly, { weekly = it }, label = { Text("Current weekly distance in km (optional)") },
-        supportingText = { Text("Leave blank if unknown. Enter 0 if you currently don't run.") },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
-        modifier = Modifier.fillMaxWidth()
-    )
-    Text("Current performance (optional)", style = MaterialTheme.typography.titleMedium)
-    Text("Enter a finishing time in minutes or mm:ss. Leave all blank to start with a beginner pathway.")
-    SUPPORTED_PERFORMANCE_METRES.forEach { metres ->
-        OutlinedTextField(
-            performances.getValue(metres), { performances = performances + (metres to it) },
-            label = { Text("${metres / 1000} km finishing time") }, singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     Button(onClick = {

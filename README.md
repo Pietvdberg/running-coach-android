@@ -21,6 +21,7 @@ An offline Android running coach for goals at **5 km, 10 km, and half marathon**
 - [OpenSpec proposal](openspec/changes/build-running-coach-v1/proposal.md), [design](openspec/changes/build-running-coach-v1/design.md), [requirements](openspec/changes/build-running-coach-v1/specs), and [implementation tasks](openspec/changes/build-running-coach-v1/tasks.md).
 - [GitHub Issues](https://github.com/Pietvdberg/running-coach-android/issues): work queue and specification issue.
 - [Build and development](docs/development.md), [private APK updates](docs/private-apk.md).
+- [Interactive Test / Admin mode and starting level](docs/test-environment.md).
 - [Reminders](docs/notifications.md), [backup and recovery](docs/backups.md).
 - [Project setup record](docs/project-setup.md).
 

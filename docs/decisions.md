@@ -69,3 +69,7 @@ The specification and initial change design label implementation choices, includ
 - A personalised predicted goal-achievement date was replaced by a provisional block window.
 - Arbitrary distances were narrowed to 5 km, 10 km and half marathon.
 - Local `.scratch/` tracking was replaced by GitHub Issues after the public-repository request.
+
+## Prototype feedback — 4 December 2026
+
+The owner requested visible Back navigation in training preferences, an interactive TEST/ADMIN environment, and discoverable starting-level input. The existing optional current performance/weekly-volume model is retained and moved into a prominent Starting level section. The test environment uses separate persistent local state and a simulated date, reuses ordinary workflows, offers synthetic demo/reset controls and never delivers real reminders. It is not a backend or privileged account. See `test-environment.md` and the `improve-preferences-and-add-test-mode` OpenSpec change.
