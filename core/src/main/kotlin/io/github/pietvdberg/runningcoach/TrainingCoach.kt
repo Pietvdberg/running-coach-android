@@ -64,6 +64,7 @@ class TrainingCoach(
 
     @Synchronized fun markSkipped(workoutId: String) {
         require(state.workouts.any { it.id == workoutId }) { "Workout not found." }
+        require(state.reports.none { it.workoutId == workoutId }) { "This session has a completed-run report. Edit that report instead of marking the run skipped." }
         val changed = state.workouts.map { if (it.id == workoutId) it.copy(status = CompletionState.SKIPPED) else it }
         if (changed == state.workouts) return
         commit(state.copy(workouts = changed, updatedAt = clock.instant().toString()))
@@ -98,7 +99,11 @@ class TrainingCoach(
             previous?.enteredAt ?: now, previous?.editedAt, previous?.prescribedWorkout ?: workout,
             input.deviation?.trim()?.takeIf { it.isNotEmpty() }, input.unfinished, input.context,
             input.discomfort.map { it.copy(area = it.area.trim()) })
-        if (previous == report) return previous
+        if (previous == report) {
+            if (workout != null && workout.status != CompletionState.COMPLETED) commit(state.copy(
+                workouts = state.workouts.map { if (it.id == workout.id) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now))
+            return previous
+        }
         val changed = if (previous == null) report else report.copy(editedAt = now)
         commit(state.copy(reports = state.reports.filterNot { it.id == input.id } + changed,
             achievements = state.achievements.map {
@@ -154,6 +159,11 @@ class TrainingCoach(
             "Enter only one performance for each distance."
         }
         if (state.profile == profile) return
+        val today = today().toString()
+        val todayUnperformed = state.workouts.filter { it.date == today && it.status == CompletionState.UNKNOWN }
+        require(todayUnperformed.all { workout ->
+            workout.durationSeconds.toLong() <= (profile.availableMinutes[today().dayOfWeek.value]?.toLong() ?: 0) * 60
+        }) { "Today's existing planned session does not fit the new availability. Keep today's time limit or update preferences after this session; the current plan has been kept." }
         val next = if (state.block != null) rebuildFuture(state.goal!!, profile, "Training preferences changed; future training updated.")
             else state.copy(profile = profile)
         commit(next.copy(updatedAt = clock.instant().toString()))

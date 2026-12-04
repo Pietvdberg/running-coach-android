@@ -2,6 +2,7 @@ package io.github.pietvdberg.runningcoach
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.Clock
@@ -48,4 +49,30 @@ class ReportingExperienceTest {
             }
         } finally { context.deleteDatabase(name) }
     }
+    @Test fun affectedAreasRemainTogetherAfterDraftRestoration() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "reporting-draft-test.db"
+        context.deleteDatabase(name)
+        try {
+            SQLiteStateStore(context, name).use { store ->
+                val coach = TrainingCoach(store, Clock.fixed(Instant.parse("2026-12-07T08:00:00Z"), ZoneOffset.UTC))
+                val restoration = StateRestorationTester(compose)
+                restoration.setContent { ReportScreen(coach, null, null, {}, {}) }
+                compose.onNodeWithText("Add affected area").performScrollTo().performClick()
+                compose.onNodeWithText("Affected area 1").performScrollTo().performTextInput("left knee")
+                compose.onNodeWithText("Sharp pain").performScrollTo().performClick()
+                compose.onNodeWithText("Add affected area").performScrollTo().performClick()
+                compose.onNodeWithText("Affected area 2").performScrollTo().performTextInput("right shoulder")
+                restoration.emulateSavedInstanceStateRestore()
+                compose.onNodeWithText("Save completed run").performScrollTo().performClick()
+                compose.runOnIdle {
+                    val flags = coach.snapshot().reports.single().discomfort
+                    assertEquals(listOf("left knee", "right shoulder"), flags.map { it.area })
+                    assertTrue(flags[0].sharp)
+                    assertFalse(flags[1].sharp)
+                }
+            }
+        } finally { context.deleteDatabase(name) }
+    }
+
 }

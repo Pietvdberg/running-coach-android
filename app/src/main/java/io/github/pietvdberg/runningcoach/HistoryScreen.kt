@@ -68,7 +68,7 @@ fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
                         if (state.reports.none { it.workoutId == workout.id }) {
                             TextButton(onClick = { onReport(workout.id, null) }) { Text("Record completed run") }
                         }
-                        if (workout.status != CompletionState.SKIPPED) TextButton(onClick = {
+                        if (workout.status != CompletionState.SKIPPED && state.reports.none { it.workoutId == workout.id }) TextButton(onClick = {
                             error = runCatching { coach.markSkipped(workout.id); onChange() }.exceptionOrNull()?.message
                         }) { Text("Mark skipped") }
                     }

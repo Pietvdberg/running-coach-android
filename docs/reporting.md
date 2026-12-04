@@ -11,3 +11,5 @@ Only synthetic report values belong in this repository. Exported real reports re
 Flags retain affected area, new/recurring/worsening course, sharp/activity-limiting characteristics and resolution state. Session context distinguishes effort itself, conditions, illness, lack of time and changed workouts. Unexpected effort is not comparable for automatic adjustment until the runner confirms that it reflects effort while following the plan. Unscheduled runs have no invented expected RPE. Skipping keeps the workout identity and any prior report without adding future make-up sessions.
 
 The reporting increment stores this evidence; adaptation is implemented and verified separately. No automatic changes are claimed by the report screen alone.
+
+A workout with a completed-run report cannot be marked skipped: edit its report instead. This prevents a skipped session and active completed report from contradicting each other. Unreported sessions can be marked skipped without creating a backlog.

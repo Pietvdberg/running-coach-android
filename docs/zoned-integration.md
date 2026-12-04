@@ -29,3 +29,5 @@ With current performance, the initial week selects END-013 easy, FAR-010 fartlek
 The source's 1.15 goal-demand ratio triggers a non-blocking large-gap warning offering a slower target or longer timeline. It does not declare physiological impossibility. Half-marathon calculation uses exactly 21.0975 km (source display helper uses 21.1). Source volume multipliers and automatic ramping are not imported, because increases must satisfy this app's feedback rules.
 
 Workflow fixtures verify source REC-002 components, the 35-minute END-013 structure, all five source pace ranges, flexible windows, fitting availability and transactional conflict rejection. Android tests verify Day/All visibility independently of the real runner database. These fixtures establish the selected recipe/pace boundary, not parity with the complete upstream generator.
+
+When a changed availability would invalidate today's existing unperformed session, the preference edit is rejected with a conflict explanation. Today's prescription is preserved until that conflict is addressed; later days are regenerated transactionally only after validation.

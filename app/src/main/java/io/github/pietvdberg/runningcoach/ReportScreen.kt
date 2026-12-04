@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -31,11 +34,14 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
     var deviation by rememberSaveable { mutableStateOf(existing?.deviation.orEmpty()) }
     var unfinished by rememberSaveable { mutableStateOf(existing?.unfinished ?: false) }
     var context by rememberSaveable { mutableStateOf(existing?.context ?: EffortContext.UNANSWERED) }
-    var areas by rememberSaveable { mutableStateOf(existing?.discomfort?.map { it.area } ?: emptyList<String>()) }
-    var courses by rememberSaveable { mutableStateOf(existing?.discomfort?.map { it.course } ?: emptyList<DiscomfortCourse>()) }
-    var sharp by rememberSaveable { mutableStateOf(existing?.discomfort?.map { it.sharp } ?: emptyList<Boolean>()) }
-    var limiting by rememberSaveable { mutableStateOf(existing?.discomfort?.map { it.activityLimiting } ?: emptyList<Boolean>()) }
-    var resolved by rememberSaveable { mutableStateOf(existing?.discomfort?.map { it.resolved } ?: emptyList<Boolean>()) }
+    val discomfortSaver = remember { listSaver<List<Discomfort>, Any>(
+        save = { flags -> flags.flatMap { listOf(it.area, it.course.name, it.sharp, it.activityLimiting, it.resolved) } },
+        restore = { values -> values.chunked(5).map { Discomfort(it[0] as String,
+            DiscomfortCourse.valueOf(it[1] as String), it[2] as Boolean, it[3] as Boolean, it[4] as Boolean) } }) }
+    var discomforts by rememberSaveable(stateSaver = discomfortSaver) { mutableStateOf(existing?.discomfort ?: emptyList()) }
+    fun updateDiscomfort(index: Int, next: Discomfort) {
+        discomforts = discomforts.toMutableList().also { it[index] = next }
+    }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(onBack = onClose)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -74,26 +80,19 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
             }
             Text("Discomfort follow-up", style = MaterialTheme.typography.titleMedium)
             Text("Record the affected area (including left/right) and whether this is new, recurring or worsening. An unresolved flag blocks automatic increases.")
-            areas.indices.forEach { index ->
-                OutlinedTextField(areas[index], { value -> areas = areas.toMutableList().also { it[index] = value } }, label = { Text("Affected area ${index + 1}") }, modifier = Modifier.fillMaxWidth())
+            discomforts.forEachIndexed { index, flag ->
+                OutlinedTextField(flag.area, { updateDiscomfort(index, flag.copy(area = it)) }, label = { Text("Affected area ${index + 1}") }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DiscomfortCourse.entries.forEach { course ->
-                        FilterChip(courses[index] == course, onClick = { courses = courses.toMutableList().also { it[index] = course } }, label = { Text(course.name.lowercase().replaceFirstChar { it.uppercase() }) })
+                        FilterChip(flag.course == course, onClick = { updateDiscomfort(index, flag.copy(course = course)) }, label = { Text(course.name.lowercase().replaceFirstChar { it.uppercase() }) })
                     }
                 }
-                CheckRow("Sharp pain", sharp[index]) { value -> sharp = sharp.toMutableList().also { it[index] = value } }
-                CheckRow("Limits normal activity", limiting[index]) { value -> limiting = limiting.toMutableList().also { it[index] = value } }
-                CheckRow("Follow-up resolved for this area", resolved[index]) { value -> resolved = resolved.toMutableList().also { it[index] = value } }
-                TextButton(onClick = {
-                    areas = areas.filterIndexed { i, _ -> i != index }; courses = courses.filterIndexed { i, _ -> i != index }
-                    sharp = sharp.filterIndexed { i, _ -> i != index }; limiting = limiting.filterIndexed { i, _ -> i != index }
-                    resolved = resolved.filterIndexed { i, _ -> i != index }
-                }) { Text("Remove this area from this report") }
+                CheckRow("Sharp pain", flag.sharp) { updateDiscomfort(index, flag.copy(sharp = it)) }
+                CheckRow("Limits normal activity", flag.activityLimiting) { updateDiscomfort(index, flag.copy(activityLimiting = it)) }
+                CheckRow("Follow-up resolved for this area", flag.resolved) { updateDiscomfort(index, flag.copy(resolved = it)) }
+                TextButton(onClick = { discomforts = discomforts.filterIndexed { i, _ -> i != index } }) { Text("Remove this area from this report") }
             }
-            OutlinedButton(onClick = {
-                areas = areas + ""; courses = courses + DiscomfortCourse.NEW
-                sharp = sharp + false; limiting = limiting + false; resolved = resolved + false
-            }) { Text("Add affected area") }
+            OutlinedButton(onClick = { discomforts = discomforts + Discomfort("", DiscomfortCourse.NEW) }) { Text("Add affected area") }
             existing?.let {
                 Text("First entered: ${it.enteredAt}\nLast edited: ${it.editedAt ?: "never"}", style = MaterialTheme.typography.bodySmall)
             }
@@ -105,7 +104,7 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
                     val effort = rpe.trim().takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: error("Use a whole number from 1 to 10.") }
                     val occurred = LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(time)).atZone(coach.zone()).toInstant().toString()
                     coach.saveReport(ReportInput(id, workoutId, occurred, km, seconds, effort, deviation, unfinished, context,
-                        areas.indices.map { Discomfort(areas[it], courses[it], sharp[it], limiting[it], resolved[it]) }))
+                        discomforts))
                     onSaved()
                 }.exceptionOrNull()?.message
             }, modifier = Modifier.fillMaxWidth()) { Text(if (existing == null) "Save completed run" else "Save report changes") }
@@ -115,5 +114,6 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
 
 @Composable
 private fun CheckRow(label: String, checked: Boolean, change: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked, onCheckedChange = change); Text(label) }
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox, onValueChange = change),
+        verticalAlignment = Alignment.CenterVertically) { Checkbox(checked, onCheckedChange = null); Text(label) }
 }

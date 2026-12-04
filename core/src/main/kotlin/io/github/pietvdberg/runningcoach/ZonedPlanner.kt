@@ -82,15 +82,11 @@ internal object ZonedPlanner {
         .values.flatMap { week ->
             val total = week.sumOf { it.durationSeconds }
             if (total <= maximum) week else {
-                val fixed = week.sumOf { workout -> workout.segments.filter {
-                    it.phase == SegmentPhase.WARM_UP || it.phase == SegmentPhase.COOL_DOWN
-                }.sumOf { it.durationSeconds } }
+                val fixed = week.sumOf { fixedDuration(it.segments) }
                 val ratio = (maximum - fixed).toDouble() / (total - fixed)
                 require(ratio > 0) { "These complete sessions cannot fit the current training level. Keep the current block or revise the goal and availability." }
                 week.map { workout ->
-                    val fixedPart = workout.segments.filter {
-                        it.phase == SegmentPhase.WARM_UP || it.phase == SegmentPhase.COOL_DOWN
-                    }.sumOf { it.durationSeconds }
+                    val fixedPart = fixedDuration(workout.segments)
                     val target = fixedPart + ((workout.durationSeconds - fixedPart) * ratio).toInt()
                     val fitted = fitSegments(workout.segments, target)
                     requireNotNull(fitted) { "These session structures cannot fit the current training level. Keep the current block or use a beginner pathway." }
@@ -99,14 +95,17 @@ internal object ZonedPlanner {
             }
         }
 
+    private fun isFixed(segment: WorkoutSegment) = segment.phase == SegmentPhase.WARM_UP || segment.phase == SegmentPhase.COOL_DOWN
+    private fun fixedDuration(segments: List<WorkoutSegment>) = segments.filter(::isFixed).sumOf { it.durationSeconds }
+
     private fun fitSegments(segments: List<WorkoutSegment>, maximum: Int): List<WorkoutSegment>? {
         val total = segments.sumOf { it.durationSeconds }
         if (total <= maximum) return segments
-        val fixed = segments.filter { it.phase == SegmentPhase.WARM_UP || it.phase == SegmentPhase.COOL_DOWN }.sumOf { it.durationSeconds }
+        val fixed = fixedDuration(segments)
         if (maximum <= fixed) return null
         val ratio = (maximum - fixed).toDouble() / (total - fixed)
         val fitted = segments.map { segment ->
-            if (segment.phase == SegmentPhase.WARM_UP || segment.phase == SegmentPhase.COOL_DOWN) segment
+            if (isFixed(segment)) segment
             else segment.copy(durationSeconds = (segment.durationSeconds * ratio).toInt())
         }
         return fitted.takeIf { it.all { segment -> segment.durationSeconds >= if (segment.phase == SegmentPhase.RECOVERY) 30 else 15 } }

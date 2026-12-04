@@ -212,20 +212,40 @@ class TrainingCoachTest {
         coach.saveProfile(RunnerProfile(mapOf(2 to 30, 4 to 45, 7 to 60), 7))
         coach.generatePlan()
         val workout = coach.snapshot().workouts.first()
-        val report = coach.saveReport(ReportInput("flagged", workout.id, "2026-12-06T09:00:00Z", 3.0, 1800, 8,
+        val input = ReportInput("flagged", workout.id, "2026-12-06T09:00:00Z", 3.0, 1800, 8,
             deviation = "Changed to hill repeats", unfinished = true, context = EffortContext.CHANGED_WORKOUT,
-            discomfort = listOf(Discomfort("left knee", DiscomfortCourse.NEW), Discomfort("right shoulder", DiscomfortCourse.RECURRING))))
+            discomfort = listOf(Discomfort("left knee", DiscomfortCourse.NEW), Discomfort("right shoulder", DiscomfortCourse.RECURRING)))
+        val report = coach.saveReport(input)
         assertFalse(report.comparable)
         coach.saveReport(ReportInput("manual-no-range", occurredAt = "2026-12-05T09:00:00Z", rpe = 4))
         val restarted = TrainingCoach(FileStateStore(file), clock).snapshot()
         assertEquals(2, restarted.reports.first { it.id == "flagged" }.discomfort.size)
         assertFalse(restarted.reports.first { it.id == "manual-no-range" }.comparable)
         assertEquals("left knee", restarted.reports.first().discomfort.first().area)
-        val before = restarted.workouts
-        coach.markSkipped(workout.id)
-        assertEquals(CompletionState.SKIPPED, coach.snapshot().workouts.first().status)
-        assertEquals(before.map { it.id }, coach.snapshot().workouts.map { it.id })
+        val before = coach.snapshot()
+        assertThrows(IllegalArgumentException::class.java) { coach.markSkipped(workout.id) }
+        assertEquals(before, coach.snapshot())
+        val nextId = coach.snapshot().workouts[1].id
+        coach.markSkipped(nextId)
+        assertEquals(CompletionState.SKIPPED, coach.snapshot().workouts[1].status)
+        assertEquals(before.workouts.map { it.id }, coach.snapshot().workouts.map { it.id })
         assertEquals(report, coach.snapshot().reports.first { it.id == "flagged" })
+
+    }
+
+    @Test fun `changing todays limit explains a conflict instead of retaining an overlong run`() {
+        val file = Files.createTempDirectory("coach-test").resolve("state.json")
+        val coach = TrainingCoach(FileStateStore(file), clock)
+        coach.saveGoal(Goal(GoalDistance.TEN_K, 2700))
+        coach.saveProfile(RunnerProfile(mapOf(2 to 30, 4 to 45, 7 to 60), 7))
+        coach.generatePlan()
+        val tuesday = TrainingCoach(FileStateStore(file), Clock.offset(clock, java.time.Duration.ofDays(1)))
+        val before = tuesday.snapshot()
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            tuesday.saveProfile(before.profile!!.copy(availableMinutes = mapOf(2 to 25, 4 to 45, 7 to 60)))
+        }
+        assertTrue(failure.message!!.contains("Today's"))
+        assertEquals(before, tuesday.snapshot())
     }
 
 }
