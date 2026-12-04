@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [[ $# -gt 1 ]]; then echo "Choose one test mode." >&2; exit 2; fi
 mode=${1:---all}
 case "$mode" in --all|--workflows|--visual-only|--record-visuals|--visual-negative-control|--notifications-denied) ;; *) echo "Usage: $0 [--all|--workflows|--visual-only|--record-visuals|--visual-negative-control|--notifications-denied]" >&2; exit 2 ;; esac
 if [[ -n ${ANDROID_HOME:-} && -x "$ANDROID_HOME/platform-tools/adb" ]]; then adb_bin="$ANDROID_HOME/platform-tools/adb"; else adb_bin=$(command -v adb); fi
@@ -39,7 +40,7 @@ if [[ "$mode" == --visual-negative-control ]]; then
     if ! grep -q 'failed to match reference image' "$log" || grep -q '^OK (' "$log"; then echo 'Negative control did not prove a visual mismatch.' >&2; exit 1; fi
     echo 'Negative control passed: changed UI was rejected without recording.'
 else
-    if ! grep -q '^OK (' "$log" || grep -q 'FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed' "$log"; then echo "Instrumentation failed; see $log" >&2; exit 1; fi
+    if ! grep -Eq '^OK \([1-9][0-9]* tests?\)' "$log" || grep -q 'FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed' "$log"; then echo "Instrumentation failed; see $log" >&2; exit 1; fi
 fi
 if [[ "$mode" == --record-visuals ]]; then
     mkdir -p "$project_dir/app/src/androidTest/screenshots"

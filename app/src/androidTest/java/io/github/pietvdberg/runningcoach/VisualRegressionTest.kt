@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.DpSize
@@ -82,14 +83,14 @@ class VisualRegressionTest {
         compose.runOnIdle { coach = runner; frame = next }
         compose.waitForIdle()
         when (next.scene) {
-            Scene.DASHBOARD, Scene.EMPTY_DASHBOARD -> compose.destination("Dashboard")
-            Scene.HISTORY -> compose.destination("Run history")
-            Scene.PREFERENCES -> compose.destination("Goal & training")
-            Scene.GOAL -> { compose.destination("Goal & training"); compose.onNodeWithText("Edit goal").performClick() }
-            Scene.PROFILE -> { compose.destination("Goal & training"); compose.onNodeWithText("Training preferences").performClick() }
-            Scene.SETTINGS -> compose.destination("Settings")
-            Scene.LOG -> compose.onNodeWithText("Log an unscheduled run").performClick()
-            Scene.DAYS -> compose.onNodeWithText("Back").performScrollTo().performClick()
+            Scene.DASHBOARD, Scene.EMPTY_DASHBOARD -> navigate("Dashboard")
+            Scene.HISTORY -> navigate("Run history")
+            Scene.PREFERENCES -> navigate("Goal & training")
+            Scene.GOAL -> { navigate("Goal & training"); click("Edit goal") }
+            Scene.PROFILE -> { navigate("Goal & training"); click("Training preferences") }
+            Scene.SETTINGS -> navigate("Settings")
+            Scene.LOG -> click("Log an unscheduled run")
+            Scene.DAYS -> compose.onNodeWithText("Back").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
             else -> Unit
         }
         compose.waitForIdle()
@@ -100,6 +101,14 @@ class VisualRegressionTest {
         }
         dropshots.assertSnapshot(compose.onNodeWithTag("golden").captureToImage().asAndroidBitmap(), name, "screens")
         println("Visual reference: $name")
+    }
+
+    // Visuals capture idle state; touch/ripple interaction is exercised by behavior tests.
+    private fun click(label: String) = compose.onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick) { it() }
+    private fun navigate(label: String) {
+        compose.onNodeWithContentDescription("Open menu").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        click(label)
+        compose.waitForIdle()
     }
 
     private fun fixture(frame: Frame): TrainingCoach {

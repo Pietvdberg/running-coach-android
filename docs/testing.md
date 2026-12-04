@@ -39,7 +39,7 @@ The script installs with `-r`, captures/restores notification permission and res
 
 Dropshots 0.6.0 supplies real device image assertions. `VisualRegressionTest` contains 16 screen/state fixtures, each rendered at all nine combinations of widths **400/610/900dp** and heights **400/500/1000dp**, plus 400×500 dark, light 1.5× and dark 1.5× variants. Two component fixtures cover light/dark and 1.0/1.5× text. Total: **200 reference images**.
 
-The fixtures include training/rest/suspension, populated/empty Dashboard, history, preferences, goal/profile editors, settings, logging, workout detail, four setup steps, effort labels and a workout component. `DeviceConfigurationOverride` controls size, font and dark mode. Captures contain the synthetic Compose subtree, not the phone's clock, notifications or real runner.
+The fixtures include training/rest/suspension, populated/empty Dashboard, history, preferences, goal/profile editors, settings, logging, workout detail, four setup steps, effort labels and a workout component. `DeviceConfigurationOverride` controls size, font and dark mode. Captures contain the synthetic Compose subtree, not the phone's clock, notifications or real runner. Visual navigation uses semantic clicks to capture idle controls consistently; touch/ripple interaction remains in behavior tests. Pixel tolerances are not relaxed to hide transient animation.
 
 Validate after building the test APK with current references:
 
@@ -68,6 +68,6 @@ To inspect mismatch images:
 adb pull /sdcard/Android/data/io.github.pietvdberg.runningcoach/files/dropshots/diff app/build/reports/device-testing/
 ```
 
-Pin the recording environment before accepting changes: Waydroid Android13/API33 x86_64, the resolution/density recorded in the verification evidence, English fonts/locale and the same rendering environment. Image comparison is renderer-dependent. Other Android versions require separately reviewed baselines. Do not mask an unexplained difference with wider tolerances or automatic recording.
+Pin the recording environment before accepting changes: Waydroid Android13/API33 x86_64, physical resolution 3840×2112 and density270dpi, English UI/fonts and the same rendering environment. The recorded image fingerprint is `waydroid/lineage_waydroid_x86_64/waydroid_x86_64:13/TQ3A.230901.001/eng.aleast.20260927.215901:userdebug/test-keys`. Image comparison is renderer-dependent. Other Android versions require separately reviewed baselines. Do not mask an unexplained difference with wider tolerances or automatic recording.
 
 The existing device stack is retained. No Robolectric, mocking framework or extra system-UI dependency is necessary for these tests. The deprecated standalone Compose Preview Screenshot plugin was not introduced; the newer test-suite setup needs AGP9.5.0-alpha03+, which remains a separate migration decision.
