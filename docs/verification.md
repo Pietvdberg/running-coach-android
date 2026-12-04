@@ -85,3 +85,13 @@ Debug APK/test-APK builds and lint pass; both OpenSpec changes pass strict valid
 The additional denied-notification integration run passes. Notification permission was restored to its captured pre-test state (granted), and the normal application restarted. The independent [Standards and Spec reviews](reviews/preferences-and-test-mode.md) report zero material findings. The checkpoint passed [Android CI](https://github.com/Pietvdberg/running-coach-android/actions/runs/47288816193) and [OpenSpec CI](https://github.com/Pietvdberg/running-coach-android/actions/runs/47288816998).
 
 After narrowing the system-Back handler to the visible preference editor, the rebuilt APK again passes all 14 Android tests and lint. The local private APK was replaced, signature verified, and the normal application restarted with its existing runner state and original notification permission retained. All three follow-up tasks are complete; the change remains unarchived for owner review.
+
+## Rolling Week and discomfort resolution — 4 December 2026
+
+Two Android regressions first failed on the exact reported behavior: a Sunday Week view omitted the next Tuesday's detailed workout, and the discomfort alert had no Resolve follow-up action. Both now pass. On Sunday 27 December 2026, Week details include Tuesday 29 and Thursday 31 December, while Sunday 3 January remains a training-day marker. Week is today through today+6; Day/All and Monday policy reviews retain their meanings.
+
+The direct follow-up test verifies cancellation without mutation, confirmed resolution, disappearance of the alert, retained measurements/report revision, persistence and removal of unsupported future acute suspension. Two new core workflows additionally cover independent areas, repeated resolution without duplicate history, invalid identifiers with no mutation, reopening a flag through report editing, separate same-area reports and resolved recurrence proposals. Other unresolved flags remain effective.
+
+The full suite passes **42 JVM scenarios and 16 Android tests** on Waydroid Android 13 / API 33. Debug/test APK assembly and lint pass. All fixtures are synthetic and isolated; the normal runner database was preserved. The captured original notification permission was granted and remains granted; the normal app was restarted after instrumentation. The rebuilt private APK was signature-verified and saved locally. No new data format or training-policy version is required.
+
+Independent [Standards and Spec review](reviews/rolling-week-and-resolution.md) found no material issues. All three follow-up tasks are complete, with strict validation passing for all active changes; they remain unarchived for owner review.
