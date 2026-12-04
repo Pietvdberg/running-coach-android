@@ -2,7 +2,7 @@
 
 An offline Android running coach for goals at **5 km, 10 km, and half marathon**. Plans begin with Zoned training material and adapt to the runner's availability, reported performance, overall session RPE, and contextual feedback.
 
-**Project state:** the working native prototype includes goal/availability setup, Zoned-based blocks, manual reports and edit history, explainable adaptation, constraint-checked moves, local reminders, manual backup/import and confirmed deletion. It runs offline. Verification includes 40 JVM workflow scenarios and 10 Android tests on Waydroid API 33, plus a separate denied-notification check. The training policy is provisional; the recipient's physical phone has not been tested. See [verification evidence](docs/verification.md) for precise coverage and limitations.
+**Project state:** all 47 tracked implementation tasks are verified. The working native prototype includes goal/availability setup, Zoned-based blocks, manual reports and edit history, explainable adaptation, constraint-checked moves, local reminders, manual backup/import and confirmed deletion. It runs offline. Verification includes 40 JVM workflow scenarios and 10 Android tests on Waydroid API 33, plus a separate denied-notification check. The training policy is provisional; the recipient's physical phone has not been tested. See [verification evidence](docs/verification.md) for precise coverage and limitations.
 
 ## Product
 

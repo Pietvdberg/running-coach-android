@@ -68,7 +68,7 @@ Checkboxes record verified implementation progress. Planning artifact completion
 - [x] 7.2 Verify offline restart, interrupted/retried operations and catch-up reviews across workflows; confirm no duplicate records, compounded load changes or obsolete reminders.
 - [x] 7.3 Verify the APK installs and supports the agreed flows on the selected Android API levels and test phone when available; record actual device/version evidence without committing personal data.
 - [x] 7.4 Prepare private APK build/signing instructions with stable application identity; verify reproducible build steps and keep signing credentials outside Git. Actual delivery/release is a separate explicit action.
-- [ ] 7.5 Update README, verification evidence and GitHub issue state to reflect what actually works; verify no unchecked task is reported as implemented and run OpenSpec strict validation before handoff.
+- [x] 7.5 Update README, verification evidence and GitHub issue state to reflect what actually works; verify no unchecked task is reported as implemented and run OpenSpec strict validation before handoff.
 
 ## Workflow follow-up
 
