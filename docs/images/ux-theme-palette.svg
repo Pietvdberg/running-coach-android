@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="550" viewBox="0 0 960 550">
+<rect width="960" height="550" fill="#EEF1F4"/>
+<text x="24" y="34" font-family="sans-serif" font-size="22" fill="#121212">Light theme — photo-derived colour candidates</text>
+<rect x="24" y="50" width="444" height="128" rx="12" fill="#8ABDD8"/>
+<text x="44" y="89" font-family="sans-serif" font-size="22" fill="#121212">Pale blue</text>
+<text x="44" y="121" font-family="sans-serif" font-size="19" fill="#121212">#8ABDD8</text>
+<text x="44" y="151" font-family="sans-serif" font-size="17" fill="#121212">Text contrast 9.23:1</text>
+<rect x="492" y="50" width="444" height="128" rx="12" fill="#094ECB"/>
+<text x="512" y="89" font-family="sans-serif" font-size="22" fill="#F7F7F7">Strong blue</text>
+<text x="512" y="121" font-family="sans-serif" font-size="19" fill="#F7F7F7">#094ECB</text>
+<text x="512" y="151" font-family="sans-serif" font-size="17" fill="#F7F7F7">Text contrast 6.61:1</text>
+<rect x="24" y="190" width="230" height="36" rx="12" fill="#66666C"/>
+<text x="39" y="213" font-family="sans-serif" font-size="17" fill="#F7F7F7">No RPE recorded</text>
+<rect x="0" y="246" width="960" height="304" rx="12" fill="#17171D"/>
+<text x="24" y="280" font-family="sans-serif" font-size="22" fill="#F7F7F7">Dark theme — photo-derived colour candidates</text>
+<rect x="24" y="296" width="444" height="128" rx="12" fill="#B64A0D"/>
+<text x="44" y="335" font-family="sans-serif" font-size="22" fill="#F7F7F7">Orange</text>
+<text x="44" y="367" font-family="sans-serif" font-size="19" fill="#F7F7F7">#B64A0D</text>
+<text x="44" y="397" font-family="sans-serif" font-size="17" fill="#F7F7F7">Text contrast 4.93:1</text>
+<rect x="492" y="296" width="444" height="128" rx="12" fill="#2C2A31"/>
+<text x="512" y="335" font-family="sans-serif" font-size="22" fill="#F7F7F7">Slate</text>
+<text x="512" y="367" font-family="sans-serif" font-size="19" fill="#F7F7F7">#2C2A31</text>
+<text x="512" y="397" font-family="sans-serif" font-size="17" fill="#F7F7F7">Text contrast 13.22:1</text>
+<rect x="24" y="436" width="230" height="36" rx="12" fill="#B9B7C0"/>
+<text x="39" y="459" font-family="sans-serif" font-size="17" fill="#121212">No RPE recorded</text>
+<text x="24" y="519" font-family="sans-serif" font-size="15" fill="#F7F7F7">Palette study only; final components and states still need contrast checks.</text>
+</svg>

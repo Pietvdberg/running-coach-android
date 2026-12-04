@@ -1,6 +1,6 @@
 # UI/UX design interview
 
-Status: discovery in progress. Rounds 1–5 direction is recorded; detailed flows and visual design remain open. Implementation waits for shared-understanding confirmation.
+Status: discovery in progress. Rounds 1–6 direction is recorded; detailed flows and visual design remain open. Implementation waits for shared-understanding confirmation.
 
 ## Request and reference
 
@@ -63,20 +63,29 @@ Candidate principles from the reference: clear primary actions, progressive disc
 | Q19 | Still present keeps prior flags open; new-run evidence requires explicit confirmation that discomfort affected that run | A repeated check-in alone cannot manufacture recurrence evidence |
 | Q20 | Group by affected area, show the linked reports and explicitly confirm resolving the selected group | Other areas stay unchanged; historical reports/revisions are preserved |
 | Q21 | Save the run first; allow Later; prompt once for earlier unresolved areas not already addressed in the new report | No repeated prompt after edits/import/retries; Later leaves flags active |
-| Q22 | Save if all required fields are filled, otherwise retain a draft | Required-field meaning and automatic-save trigger are unresolved. Existing measurement inputs are optional and date/time are prefilled, so eligibility cannot be assumed |
+| Q22 | Save if all required fields are filled, otherwise retain a draft | Round 6 selects distance as required and leaving the screen as the save trigger; scope of the distance rule and interruption handling still need clarification |
 | Q23 | Rest-day Training shows Rest day, next training date and Log an unscheduled run | No fictitious prescription is created for the rest day |
 
-## Next frontier — round 6
+## Accepted direction — round 6
+
+| Question | Accepted decision | Consequences / open detail |
+|---|---|---|
+| Q24 | Distance is required | Elapsed time and RPE are not made required. Clarify whether distance is required only for automatic completion or also for explicit completion; legacy completion-only records remain valid |
+| Q25 | Save when leaving the logging screen | No automatic commit merely because the last field was entered. Clarify app backgrounding/lock/call interruptions separately |
+| Q26 | Default to all runs, with filtering by type such as fartlek, fast and long | Type vocabulary and manual-run classification remain open; current broad QUALITY kind does not distinguish every requested filter |
+| Q27 | Keep pace points with missing RPE, using a distinct No RPE recorded label colour | Unknown effort is not zero; a pace point still requires actual distance and elapsed time |
+| Q28 | Use the supplied light pale-blue/strong-blue and dark orange/slate references; choose contrasting text | Candidate samples, pairwise contrast calculations and neutral missing-RPE colours are in ux-theme-palette.md |
+
+## Next frontier — round 7
 
 | Question | Decision | Recommendation to discuss | Status |
 |---|---|---|---|
-| Q24 | Automatic completion eligibility | Actual distance, elapsed time and RPE must all be valid for automatic completed-save; an explicit Save completed action can still preserve optional measurements | Open |
-| Q25 | Automatic-save trigger | On intentional exit via Back/navigation; backgrounding keeps a draft rather than completing a run | Open |
-| Q26 | Chart comparison filters | All eligible measured runs initially, with workout-type filters and point details including run date/type | Open |
-| Q27 | Incomplete/empty chart data | Show an explicitly RPE-unknown point if distance/time are valid; omit undefined pace with a missing-data count and add/edit help | Open |
-| Q28 | Performance visual palette | Slate/white in light mode, charcoal in dark mode, with a cyan accent and distinct follow-up state colours | Open |
+| Q29 | Scope of required distance | Require positive actual distance for auto-completion; retain explicit completion with unknown measurements as previously agreed | Open |
+| Q30 | Background/lock/call handling | Keep a draft during interruptions; auto-completion applies to intentional exit via Back/navigation | Open |
+| Q31 | Meaning of fast and filter classification | Use declared workout intent, not an actual-speed threshold; retain distinct fartlek/long categories and permit explicit type for manual runs | Open |
+| Q32 | Final menu contents | Training, Dashboard, Run history, Goal & training, Settings; view/theme/reminders/data/Test/Admin within Settings | Open |
 
-Automatic completion needs an explicit rule because the current form's prefilled metadata plus optional measurements would otherwise make an untouched form eligible. This is a material behavior clarification, not an implementation detail. Once resolved, remaining flow work covers save navigation/check-in sequencing, menu contents, chart accessibility and usability acceptance criteria. Recommendations remain unaccepted.
+Distance is needed to prevent untouched prefilled forms from auto-completing, but its scope must be reconciled with earlier explicit completion-only support. A distance-only completed report contributes recorded kilometres; without elapsed time it has no derived pace, and existing detailed-feedback gates remain unchanged. Other entered fields must still validate before committing. Navigation, failure/recovery states, accessibility and final usability criteria remain downstream interview branches.
 
 ## Decision log
 
@@ -87,7 +96,9 @@ Automatic completion needs an explicit rule because the current form's prefilled
 - Target pace is desired goal pace. Completed distance uses recorded actual distance. Recorded average pace is total actual elapsed duration divided by actual distance, including the whole session. These resolved meanings are in the glossary.
 - Round 5: the owner accepted status-only check-ins unless new-run discomfort is explicitly reported, grouped resolution with linked-report confirmation, postponable/deduplicated post-run prompts and rest-day logging. He requested conditional automatic completed-save versus draft; its eligibility/trigger remain open.
 - The follow-up evidence boundary is recorded in ADR 0002 because conflating status check-ins with new report evidence would change historical recurrence meaning. Grouped resolution is explicit, never inferred from dismissal or silence.
-- Automatic completed-save must be reconciled with the existing optional measurement contract before implementation. This interview has not yet changed which measurements are required for an explicit completion report.
+- Round 6: the owner selected required distance, save on leaving the screen, default-all type filters, a distinct No RPE recorded label colour and two supplied theme palettes. Required-distance scope and background interruption behavior are not silently assumed.
+- The current model has broad WALK_RUN/EASY/LONG_RUN/QUALITY categories; source templates further identify fartlek/tempo. Manual reports currently lack a declared type. The requested filter vocabulary needs a user decision rather than inferred classification from actual speed.
+- The palette study uses approximate photo samples and computes contrasting text pairs; the chosen colour families and text-selection delegation are accepted, while detailed component application remains a later design step.
 - Existing reporting stores whole-session distance, total elapsed time and one overall RPE. No per-kilometre RPE or pace samples are part of the current contract. A within-run graph would require a separately agreed data-capture change; no such change is accepted yet.
 - Future Grafana use is deferred. Its purpose, hosting and data-sharing implications remain undefined; existing phone-only constraints continue to apply. Navigation and styling choices so far are reversible and do not warrant an ADR.
 - Recommendations in the open frontier are not accepted decisions. The confirmed design will later become an OpenSpec change before implementation.
