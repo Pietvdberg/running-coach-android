@@ -76,16 +76,13 @@ Candidate principles from the reference: clear primary actions, progressive disc
 | Q27 | Keep pace points with missing RPE, using a distinct No RPE recorded label colour | Unknown effort is not zero; a pace point still requires actual distance and elapsed time |
 | Q28 | Use the supplied light pale-blue/strong-blue and dark orange/slate references; choose contrasting text | Candidate samples, pairwise contrast calculations and neutral missing-RPE colours are in ux-theme-palette.md |
 
-## Next frontier — round 7
+## Transition to specification
 
-| Question | Decision | Recommendation to discuss | Status |
-|---|---|---|---|
-| Q29 | Scope of required distance | Require positive actual distance for auto-completion; retain explicit completion with unknown measurements as previously agreed | Open |
-| Q30 | Background/lock/call handling | Keep a draft during interruptions; auto-completion applies to intentional exit via Back/navigation | Open |
-| Q31 | Meaning of fast and filter classification | Use declared workout intent, not an actual-speed threshold; retain distinct fartlek/long categories and permit explicit type for manual runs | Open |
-| Q32 | Final menu contents | Training, Dashboard, Run history, Goal & training, Settings; view/theme/reminders/data/Test/Admin within Settings | Open |
+The owner requested to-spec instead of another interview round. `ux-specification.md` now synthesizes A1–A28 into 65 user stories, implementation/testing decisions and acceptance coverage. The OpenSpec change is `redesign-runner-ui-ux`; implementation is still unchecked.
 
-Distance is needed to prevent untouched prefilled forms from auto-completing, but its scope must be reconciled with earlier explicit completion-only support. A distance-only completed report contributes recorded kilometres; without elapsed time it has no derived pace, and existing detailed-feedback gates remain unchanged. Other entered fields must still validate before committing. Navigation, failure/recovery states, accessibility and final usability criteria remain downstream interview branches.
+Two material interpretations need confirmation before automatic-save implementation: distance required only for automatic completion versus every new explicit completion, and intentional navigation versus background/lock/call triggers. Menu labels, Fast classification, optional manual type and navigation-after-auto-save are explicitly identified synthesis defaults in the specification.
+
+The earlier testing seam remains the previously approved application workflow boundary supplemented by Android UI/platform checks. No app implementation began during this discovery/specification stage.
 
 ## Decision log
 
