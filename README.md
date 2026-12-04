@@ -2,7 +2,7 @@
 
 An offline Android running coach for goals at **5 km, 10 km, and half marathon**. Plans begin with Zoned training material and adapt to the runner's availability, reported performance, overall session RPE, and contextual feedback.
 
-**Project state:** the working native prototype includes workout-first Training, hamburger navigation, stepped setup, short logging with recoverable drafts, an actual-only performance Dashboard, grouped discomfort follow-ups and paired light/dark themes. Zoned-based planning, explainable adaptation, constrained moves, local reminders and manual backup/import remain offline. Verification includes **56 JVM workflow scenarios and 20 Android tests** on Waydroid API 33, plus a separate denied-notification check. The training policy is provisional; the recipient's physical phone has not been tested. See [verification evidence](docs/verification.md) for precise coverage and limitations.
+**Project state:** the working native prototype includes workout-first Training, hamburger navigation, stepped setup, short logging with recoverable drafts, an actual-only performance Dashboard, grouped discomfort follow-ups and paired light/dark themes. Zoned-based planning, explainable adaptation, constrained moves, local reminders and manual backup/import remain offline. Local verification passes **57 core workflows and one Android-module input test**. All **24 Android tests**, including **200 visual comparisons**, pass on Waydroid API33, plus a separate denied-notification check. The training policy is provisional; the recipient's physical phone has not been tested. See [verification evidence](docs/verification.md) for precise coverage and limitations.
 
 ## Product
 
@@ -21,6 +21,7 @@ An offline Android running coach for goals at **5 km, 10 km, and half marathon**
 - [OpenSpec proposal](openspec/changes/build-running-coach-v1/proposal.md), [design](openspec/changes/build-running-coach-v1/design.md), [requirements](openspec/changes/build-running-coach-v1/specs), and [implementation tasks](openspec/changes/build-running-coach-v1/tasks.md).
 - [GitHub Issues](https://github.com/Pietvdberg/running-coach-android/issues): work queue and specification issue.
 - [Build and development](docs/development.md), [private APK updates](docs/private-apk.md).
+- [Testing strategy, coverage and screenshot references](docs/testing.md), [setup analysis](docs/testing-analysis.md).
 - [Interactive Test / Admin mode and starting level](docs/test-environment.md).
 - [Reminders](docs/notifications.md), [backup and recovery](docs/backups.md).
 - [Project setup record](docs/project-setup.md).

@@ -3,6 +3,6 @@
 - [x] 3. Add JaCoCo to tested modules, generate reports and review business-logic coverage inventory.
 - [x] 4. Add in-memory SQLite replacement/transaction checks and navigation/restoration regressions.
 - [x] 5. Configure Dropshots, create screen/component size/theme/font cases and record/review synthetic references.
-- [ ] 6. Prove screenshot comparison passes and a deliberately changed render fails; restore the reference state.
-- [ ] 7. Run complete local/platform regressions, lint, strict OpenSpec validation and update CI/documentation.
-- [ ] 8. Publish source and evidence; preserve app identity, production data, permission and signing identity.
+- [x] 6. Prove screenshot comparison passes and a deliberately changed render fails; restore the reference state.
+- [x] 7. Run complete local/platform regressions, lint, strict OpenSpec validation and update CI/documentation.
+- [x] 8. Publish source and evidence; preserve app identity, production data, permission and signing identity.
