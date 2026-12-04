@@ -2,13 +2,13 @@
 
 An offline Android running coach for goals at **5 km, 10 km, and half marathon**. Plans begin with Zoned training material and adapt to the runner's availability, reported performance, overall session RPE, and contextual feedback.
 
-**Project state:** the initial 47 implementation tasks are verified, with an additional preferences/test-mode increment. The working native prototype includes goal/availability setup, Zoned-based blocks, manual reports and edit history, explainable adaptation, constraint-checked moves, local reminders, manual backup/import and confirmed deletion. It runs offline. Verification includes 47 JVM workflow scenarios and 17 Android tests on Waydroid API 33, plus a separate denied-notification check. The training policy is provisional; the recipient's physical phone has not been tested. See [verification evidence](docs/verification.md) for precise coverage and limitations.
+**Project state:** the working native prototype includes workout-first Training, hamburger navigation, stepped setup, short logging with recoverable drafts, an actual-only performance Dashboard, grouped discomfort follow-ups and paired light/dark themes. Zoned-based planning, explainable adaptation, constrained moves, local reminders and manual backup/import remain offline. Verification includes **56 JVM workflow scenarios and 20 Android tests** on Waydroid API 33, plus a separate denied-notification check. The training policy is provisional; the recipient's physical phone has not been tested. See [verification evidence](docs/verification.md) for precise coverage and limitations.
 
 ## Product
 
 - Goal finishing time and optional deadline; unknown fitness starts with walk/run training.
 - Daily workout instructions, local notification reminders, and configurable plan detail.
-- Manual reporting, optional measurements, and explainable provisional adaptation rules.
+- Short run reporting, intentional-exit save with distance, interruption-safe drafts, optional explicit completion-only reports, and explainable provisional adaptation rules.
 - Phone-only data, manual backup/import, and no accounts, backend, AI, GPS, email or SMS in v1.
 - Private APK distribution even though the development repository is public.
 
@@ -27,7 +27,7 @@ An offline Android running coach for goals at **5 km, 10 km, and half marathon**
 
 ## UI/UX redesign
 
-The [confirmed UX specification](docs/ux-specification.md) and [OpenSpec change](openspec/changes/redesign-runner-ui-ux) govern the workout-first redesign: hamburger navigation, stepped setup, short logging with recoverable drafts, discomfort check-ins, actual-only Dashboard and paired themes. Implementation is under Android verification; the change tasks record acceptance progress.
+The [confirmed UX specification](docs/ux-specification.md) and [OpenSpec change](openspec/changes/redesign-runner-ui-ux) govern the workout-first redesign: hamburger navigation, stepped setup, short logging with recoverable drafts, discomfort check-ins, actual-only Dashboard and paired themes. Implementation and verification are complete; the change remains unarchived for owner review.
 
 ## OpenSpec workflow
 
