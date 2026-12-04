@@ -1,6 +1,6 @@
 # UI/UX design interview
 
-Status: discovery in progress. Rounds 1–2 direction is accepted; detailed flows and visual design remain open. Implementation waits for shared-understanding confirmation.
+Status: discovery in progress. Rounds 1–3 direction is accepted; detailed flows and visual design remain open. Implementation waits for shared-understanding confirmation.
 
 ## Request and reference
 
@@ -31,27 +31,39 @@ Candidate principles from the reference: clear primary actions, progressive disc
 
 | Question | Accepted decision | Consequences / open detail |
 |---|---|---|
-| Q5 | Workout-first home with a separate Dashboard destination; navigation destinations hidden in a hamburger menu | No bottom navigation bar. Clarify whether the existing Day/Week/All view controls are also included in “all tabs” |
+| Q5 | Workout-first home with a separate Dashboard destination; navigation destinations hidden in a hamburger menu | No bottom navigation bar. Round 3 clarifies that view controls belong in Settings rather than the main screen |
 | Q6 | One short logging screen for now | Future Grafana dashboard noted as an idea; no current integration or external data transfer is authorized |
 | Q7 | Target pace, completed distance and effort trends | Target pace derives from the goal; distance period/completeness and effort-trend presentation remain open |
 | Q8 | Follow system light/dark mode with a manual override in Settings | Both themes need readable, consistent components |
 
-## Next frontier — round 3
+## Accepted direction — round 3
+
+| Question | Accepted decision | Consequences / open detail |
+|---|---|---|
+| Q9 | Hamburger handles screen navigation; Today/Week/All display selection moves to Settings | No view toggle on the main training screen. Which training screen the preference controls remains to be clarified |
+| Q10 | Last 7 days by default, with 7/30/90-day choices | Completed distance uses recorded actual kilometres, with missing-distance context |
+| Q11 | Plot RPE in relation to pace over distance | This replaces the proposed RPE-by-run presentation; graph axes, run comparison versus within-run curve, and data requirements remain open |
+| Q12 | Saving returns to Today with completed state, saved confirmation and Edit log | Translate this into the final home/navigation structure |
+| Q13 | Workout summary followed by the full workout sequence; Log run remains accessible while scrolling | Summary includes run type, total planned time and intended effort |
+
+## Next frontier — round 4
 
 | Question | Decision | Recommendation to discuss | Status |
 |---|---|---|---|
-| Q9 | Scope of hidden tabs | Hide main destinations; retain a compact Day/Next 7 days/All view selector inside the training plan | Open |
-| Q10 | Dashboard reporting period | Last 7 days by default with 7/30/90-day choices; actual recorded distance with missing-measurement context | Open |
-| Q11 | Effort-trend presentation | Individual reported RPE points with intended-effort context where available | Open |
-| Q12 | Destination after saving a run | Return to Today, show the completed state and an edit action | Open |
-| Q13 | Workout instruction detail | Summary followed by expanded warm-up/main/recovery/cooldown instructions and an always-accessible Log run action | Open |
+| Q14 | Meaning of RPE/pace/distance plot | Compare completed runs: distance on X, whole-session average elapsed pace on Y, RPE represented with labelled colour/markers | Open |
+| Q15 | Scope of training-view preference | One Training home obeys the Settings range, defaults to Today, and focuses today's run after saving | Open |
+| Q16 | RPE entry control | Tappable 1–10 choices with no preselected effort and a concise explanation | Open |
+| Q17 | Follow-up visibility | Compact actionable alert near the workout; suspended training is clearly identified, with detailed follow-up on demand | Open |
+| Q18 | Setup flow | Focused Goal → Starting level → Days and limits steps, followed by a plan preview | Open |
 
-Navigation scope will unlock exact menu entries and selection behavior. Dashboard period/trend decisions will unlock data completeness and empty states. Save destination and workout detail will unlock detailed daily states, interruption handling and alert placement. Onboarding, input controls, accessibility, visual tokens and usability-test criteria remain downstream interview branches.
+Graph semantics will unlock comparisons, filters and chart empty/missing-data states. Home scope will unlock final menu labels and training ordering. RPE controls, follow-up placement and setup choice will unlock detailed forms, interrupted edits and actionable error states. Visual tokens, accessibility and usability-test criteria remain downstream interview branches.
 
 ## Decision log
 
 - Round 1: the owner accepted a full UX/visual redesign with coaching rules preserved, emphasized run comprehension and fast logging, selected a performance-dashboard character, and chose English initially.
 - Round 2: the owner chose a workout-first home plus Dashboard in a hamburger menu, confirmed a short logging screen, chose target pace/completed distance/effort trends, and accepted system theming with an override.
-- Target pace is recorded in the domain glossary as desired goal pace, separate from prescribed training pace or measured actual pace. Completed distance and effort trend need further display definitions before becoming glossary entries.
+- Round 3: view-range selection belongs in Settings; analytics use 7/30/90-day periods; the owner requested an RPE/pace/distance plot, accepted return-to-Today after saving, and accepted full workout instructions with a persistent Log run action.
+- Target pace is recorded in the domain glossary as desired goal pace. Completed distance is recorded as actual measured distance in the selected period, excluding inferred values for unmeasured completions. Effort-chart semantics remain unresolved.
+- Existing reporting stores whole-session distance, total elapsed time and one overall RPE. No per-kilometre RPE or pace samples are part of the current contract. A within-run graph would require a separately agreed data-capture change; no such change is accepted yet.
 - Future Grafana use is deferred. Its purpose, hosting and data-sharing implications remain undefined; existing phone-only constraints continue to apply. Navigation and styling choices so far are reversible and do not warrant an ADR.
 - Recommendations in the open frontier are not accepted decisions. The confirmed design will later become an OpenSpec change before implementation.

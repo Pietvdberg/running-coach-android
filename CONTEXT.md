@@ -10,6 +10,7 @@
 | Workout | Prescribed session, scheduled date, component structure, expected overall RPE range, and instruction revision. |
 | Run report | Runner-entered actual session totals, effort, flags, and deviations. Measurements may be absent. |
 | Overall session RPE | Subjective effort for the entire workout on the app's consistently explained 1–10 scale. |
+| Completed distance | Total actual whole-session distance recorded for completed runs in a specified period; unmeasured completions contribute no inferred distance. |
 | Elapsed duration | Whole-session time including warm-up, recovery intervals and cooldown; not moving time. |
 | Completion state | Explicitly completed, explicitly skipped, or unresolved/unknown. A past date alone does not resolve it. |
 | Comparable report | A measured report with an expected workout RPE range and sufficiently equivalent intent/structure; unexplained deviations do not qualify. |
