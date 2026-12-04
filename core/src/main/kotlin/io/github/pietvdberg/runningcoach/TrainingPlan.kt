@@ -7,7 +7,8 @@ import kotlinx.serialization.Serializable
 @Serializable enum class WorkoutKind { WALK_RUN, EASY, LONG_RUN, QUALITY }
 @Serializable enum class SegmentPhase { WARM_UP, MAIN, RECOVERY, COOL_DOWN }
 @Serializable enum class PlanDetail { DAY, WEEK, ALL }
-@Serializable data class AppPreferences(val detail: PlanDetail = PlanDetail.DAY)
+@Serializable data class AppPreferences(val detail: PlanDetail = PlanDetail.DAY,
+    val remindersEnabled: Boolean = false, val reminderTime: String = "08:00")
 
 @Serializable
 data class WorkoutSegment(val instruction: String, val durationSeconds: Int, val phase: SegmentPhase)

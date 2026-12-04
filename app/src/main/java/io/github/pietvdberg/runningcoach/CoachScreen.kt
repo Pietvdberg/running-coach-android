@@ -28,6 +28,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
     var editing by rememberSaveable { mutableStateOf(state.goal == null) }
     var editingProfile by rememberSaveable { mutableStateOf(state.profile == null) }
     var planningError by rememberSaveable { mutableStateOf<String?>(null) }
+    var movingWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var history by rememberSaveable { mutableStateOf(false) }
     var reporting by rememberSaveable { mutableStateOf(false) }
     var reportWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -42,6 +43,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
         secondaryContainer = Color(0xFFDCEBDD)
     )
     MaterialTheme(colorScheme = palette) {
+        movingWorkoutId?.let { id -> MoveDialog(coach, id, onClose = { movingWorkoutId = null }, onChanged = { state = coach.snapshot() }) }
         Surface(Modifier.fillMaxSize()) {
             if (reporting) {
                 ReportScreen(coach, reportWorkoutId, reportId, onClose = { reporting = false }, onSaved = {
@@ -50,7 +52,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
             } else if (history) {
                 HistoryScreen(coach, state, onClose = { history = false }, onReport = { workoutId, existingId ->
                     reportWorkoutId = workoutId; reportId = existingId; reporting = true
-                }, onChange = { state = coach.snapshot() })
+                }, onChange = { state = coach.snapshot() }, onMove = { movingWorkoutId = it })
             } else if (state.block != null && !editing && !editingProfile) {
                 PlanDashboard(state, coach.today(), coach.policySettings(), onDetail = {
                     coach.savePlanDetail(it)
@@ -62,7 +64,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
                         coach.respondToDiscomfort(id, accept); state = coach.snapshot()
                     }, onContinue = { id ->
                         planningError = runCatching { coach.continueBlock(id); state = coach.snapshot() }.exceptionOrNull()?.message
-                    }, error = planningError)
+                    }, error = planningError, onMove = { movingWorkoutId = it })
             } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(

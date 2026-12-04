@@ -20,6 +20,7 @@ internal fun effortPattern(reports: List<RunReport>): List<RunReport> {
 
 internal object TrainingPolicy {
     const val VERSION = "prototype-1"
+    private data class Adjustment(val targetSeconds: Int, val explanation: String, val evidenceIds: List<String>)
 
     fun review(input: CoachState, today: LocalDate, now: String, zone: ZoneId): CoachState {
         val state = assessBlock(WeeklyReviews.evaluate(input, today, now, zone), today, now, zone)
@@ -41,7 +42,7 @@ internal object TrainingPolicy {
                 state.workouts.firstOrNull { workout ->
                     workout.demanding && workout.status == CompletionState.UNKNOWN &&
                         LocalDate.parse(workout.date) >= today && LocalDate.parse(workout.date) >= occurred
-                }?.let { responses += EffortResponse(report.id, it, now) }
+                }?.let { responses += EffortResponse(report.id, beforePendingReductions(state, it, today), now) }
             }
         }
         val validIds = qualifying.map { it.id }.toSet()
@@ -73,19 +74,28 @@ internal object TrainingPolicy {
                 val pending = week.filter { LocalDate.parse(it.date) >= today && it.status == CompletionState.UNKNOWN }
                 val frozenSeconds = week.filterNot { it in pending }.sumOf { it.durationSeconds }
                 val original = pending.map { current -> baselines.find { it.id == current.id } ?: current }
-                val weeklyTarget = weekly?.takeIf { weekStart >= LocalDate.parse(it.weekStart) }?.targetSeconds
+                val weeklyTarget = weekly?.takeIf { weekStart >= LocalDate.parse(it.weekStart) &&
+                    (it.calendarBaselineSeconds == null || weekStart == LocalDate.parse(it.weekStart)) }?.targetSeconds
                 val patternTarget = pattern?.takeIf { weekStart >= LocalDate.parse(it.weekStart) }?.let {
                     it.baselineSeconds * (100 - settings.weeklyReductionPercent) / 100
                 }
                 val discomfortTarget = acceptedProposal?.takeIf { weekStart >= LocalDate.parse(it.weekStart) }?.let {
                     it.baselineSeconds * (100 - settings.weeklyReductionPercent) / 100
                 }
-                val target = listOfNotNull(weeklyTarget, patternTarget, discomfortTarget).minOrNull() ?: return@forEach
-                val reason = if (discomfortTarget != null && discomfortTarget == target)
-                    "You accepted an easier week after recurring ${acceptedProposal!!.area} discomfort. Duration is 10% lower, without stacked reductions. Policy $VERSION."
-                    else if (patternTarget != null && patternTarget <= (weeklyTarget ?: Int.MAX_VALUE))
-                    "Two of the last three comparable sessions felt harder than intended. Coming-week duration is 10% lower, without stacked reductions. Policy $VERSION."
-                    else weekly!!.explanation
+                val adjustment = listOfNotNull(
+                    discomfortTarget?.let { Adjustment(it, "You accepted an easier week after recurring ${acceptedProposal!!.area} discomfort. Duration is 10% lower, without stacked reductions. Policy $VERSION.", acceptedProposal.evidenceIds) },
+                    patternTarget?.let { Adjustment(it, "Two of the last three comparable sessions felt harder than intended. Coming-week duration is 10% lower, without stacked reductions. Policy $VERSION.", pattern!!.evidenceIds) },
+                    weeklyTarget?.let { Adjustment(it, weekly!!.explanation, weekly.evidenceIds) }
+                ).minByOrNull { it.targetSeconds }
+                if (adjustment == null) {
+                    pending.forEach { current ->
+                        val index = effective.indexOfFirst { it.id == current.id }
+                        if (index >= 0) effective[index] = beforePendingReductions(state, current, today)
+                    }
+                    return@forEach
+                }
+                val target = adjustment.targetSeconds
+                val reason = adjustment.explanation
                 val resized = ZonedPlanner.resizeWeek(original, maxOf(0, target - frozenSeconds), state.profile)
                 val fitted = if (resized != null) resized else {
                     if (pending.isEmpty()) return@forEach
@@ -97,11 +107,7 @@ internal object TrainingPolicy {
                     val index = effective.indexOfFirst { it.id == workout.id }
                     if (index >= 0) {
                         effective[index] = workout.copy(explanation = if (workout.id in constrained) workout.explanation else reason)
-                        evidenceForWorkout[workout.id] = when {
-                            discomfortTarget != null && discomfortTarget == target -> acceptedProposal!!.evidenceIds
-                            patternTarget != null && patternTarget == target -> pattern!!.evidenceIds
-                            else -> weekly?.evidenceIds.orEmpty()
-                        }
+                        evidenceForWorkout[workout.id] = adjustment.evidenceIds
                     }
                 }
             }
@@ -110,10 +116,7 @@ internal object TrainingPolicy {
         val workouts = state.workouts.map { current ->
             if (LocalDate.parse(current.date) < today || current.status != CompletionState.UNKNOWN) current else {
                 val baseline = effective.find { it.id == current.id } ?: current
-                val response = active.firstOrNull { it.baseline.id == current.id }?.takeUnless {
-                    (pattern != null && LocalDate.parse(current.date) >= LocalDate.parse(pattern.weekStart)) ||
-                        (acceptedProposal != null && LocalDate.parse(current.date) >= LocalDate.parse(acceptedProposal.weekStart))
-                }
+                val response = active.firstOrNull { it.baseline.id == current.id }
                 val desired = if (acute) {
                     if (current.demanding) current.copy(suspended = true,
                         explanation = "Demanding training is suspended pending follow-up for an unresolved sharp, worsening or activity-limiting flag. Policy $VERSION.") else current
@@ -141,6 +144,19 @@ internal object TrainingPolicy {
             discomfortProposals = proposals, patternResponses = patterns, effortResponseHistory = responseHistory, workouts = workouts, prescriptionHistory = state.prescriptionHistory + revisions)
     }
 
+    internal fun beforePendingReductions(state: CoachState, current: Workout, today: LocalDate): Workout {
+        val lastReview = state.weeklyReviews.lastOrNull { LocalDate.parse(it.weekStart) <= today.weekStart() }?.weekStart?.let(LocalDate::parse) ?: LocalDate.MIN
+        val date = LocalDate.parse(current.date)
+        val pendingEvidence = state.patternResponses.filter { LocalDate.parse(it.weekStart) >= lastReview && date >= LocalDate.parse(it.weekStart) }.map { it.evidenceIds.toSet() } +
+            state.discomfortProposals.filter { it.answers.any { answer -> answer.accepted } && LocalDate.parse(it.weekStart) >= lastReview && date >= LocalDate.parse(it.weekStart) }.map { it.evidenceIds.toSet() }
+        val beforeWeeklyReduction = state.prescriptionHistory.lastOrNull {
+            it.previous.id == current.id && it.policyVersion == VERSION && it.evidenceIds.toSet() in pendingEvidence && it.previous.durationSeconds > current.durationSeconds
+        }?.previous ?: current
+        val beforeExceptional = state.effortResponses.find { it.baseline.id == current.id }?.baseline
+        val baseline = listOfNotNull(beforeWeeklyReduction, beforeExceptional).maxBy { it.durationSeconds }
+        return baseline.copy(date = current.date, status = current.status, suspended = current.suspended)
+    }
+
     private fun samePrescription(a: Workout, b: Workout) =
         a.sourceId == b.sourceId && a.policyVersion == b.policyVersion && a.segments == b.segments && a.kind == b.kind && a.pace == b.pace && a.title == b.title &&
             a.expectedRpeMin == b.expectedRpeMin && a.expectedRpeMax == b.expectedRpeMax && a.suspended == b.suspended
@@ -149,7 +165,8 @@ internal object TrainingPolicy {
         val warm = minOf(300, seconds / 4)
         val cool = minOf(300, seconds / 4)
         return workout.copy(sourceId = "REC-001", title = "Easy replacement",
-            kind = WorkoutKind.EASY, expectedRpeMin = 3, expectedRpeMax = 4, pace = null,
+            kind = WorkoutKind.EASY, expectedRpeMin = PolicySettings.current.expectedRpe["REC-001"]?.first(),
+            expectedRpeMax = PolicySettings.current.expectedRpe["REC-001"]?.last(), pace = null, suspended = false,
             segments = listOf(WorkoutSegment("Easy warm-up", warm, SegmentPhase.WARM_UP),
                 WorkoutSegment("Easy running or walking at comfortable effort", seconds - warm - cool, SegmentPhase.MAIN),
                 WorkoutSegment("Easy cooldown", cool, SegmentPhase.COOL_DOWN)), explanation = reason)

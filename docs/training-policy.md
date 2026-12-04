@@ -64,3 +64,7 @@ The numeric policy and reviewed RPE mapping live in [`prototype-1.json`](../core
 - Explicit current-performance baselines determine training pace. Easy-run totals are not silently treated as race benchmarks, and weekly adaptation changes duration rather than raising pace or frequency. At block end, measured reports are reassessed and the app offers explicit continuation; actual achievement still requires the runner's acknowledgement.
 
 These are reviewable prototype behaviours. Source model estimates and the provisional block window do not establish physiological feasibility or promise a goal date.
+
+Independent review added overlap fixtures: a qualifying exceptional session receives its easy 20% replacement even when it also completes the two-of-three pattern. Other affected sessions can receive the 10% weekly action, but those percentages are not multiplied on the replacement. Pending-reduction baselines preserve this when feedback is edited after the first reduction. Resolving acute follow-up clears suspension on the easy replacement. See `reviews/adaptive-policy.md`.
+
+Explicit rescheduling can produce partial/changed calendar weeks. The workflow holds the affected existing future level without using a changed session count to justify an increase; unaffected later weeks stay at their own planned level. This avoids inferring a new lower training level from a deliberately moved session. See `rescheduling.md`.

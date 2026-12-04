@@ -11,7 +11,8 @@ import kotlinx.serialization.json.Json
 @Serializable data class WeeklyReview(
     val weekStart: String, val baselineSeconds: Int, val targetSeconds: Int,
     val action: WeeklyAction, val explanation: String, val evidenceIds: List<String>,
-    val fingerprint: String, val reviewedAt: String, val policyVersion: String = "prototype-1"
+    val fingerprint: String, val reviewedAt: String, val policyVersion: String = "prototype-1",
+    val calendarIds: List<String> = emptyList(), val calendarBaselineSeconds: Int? = null
 )
 
 internal object WeeklyReviews {
@@ -24,6 +25,14 @@ internal object WeeklyReviews {
         weeks.filterKeys { it < currentWeek }.forEach { (previousWeek, planned) ->
             val nextWeek = previousWeek.plusWeeks(1).toString()
             val previous = reviews.find { it.weekStart == nextWeek }
+            val nextPlanned = weeks[LocalDate.parse(nextWeek)].orEmpty()
+            val nextIds = nextPlanned.map { it.id }.sorted()
+            val calendarChanged = nextPlanned.size != planned.size
+            val calendarBaseline = if (calendarChanged) {
+                previous?.takeIf { it.calendarIds == nextIds }?.calendarBaselineSeconds
+                    ?: nextPlanned.takeIf { it.isNotEmpty() }?.sumOf { TrainingPolicy.beforePendingReductions(state, it, today).durationSeconds }
+                    ?: planned.sumOf { it.durationSeconds }
+            } else null
             val ids = planned.map { it.id }.toSet()
             val feedback = state.reports.filter {
                 it.workoutId in ids && Instant.parse(it.occurredAt).atZone(zone).toLocalDate().weekStart() == previousWeek
@@ -37,20 +46,21 @@ internal object WeeklyReviews {
                 Instant.parse(it.occurredAt).atZone(zone).toLocalDate() < LocalDate.parse(nextWeek)
             }).takeIf { it.isNotEmpty() && Instant.parse(it.last().occurredAt).atZone(zone).toLocalDate().weekStart() == previousWeek } ?: emptyList()
             val withinEffort = feedback.filter { it.rpe != null }.all { it.comparable && !it.unfinished && it.rpe!! <= it.prescribedWorkout!!.expectedRpeMax!! }
-            val fingerprint = fingerprint(Json.encodeToString(feedback) + planned.joinToString { "${it.id}:${it.status}" } + Json.encodeToString(unresolved) + Json.encodeToString(pattern))
+            val fingerprint = fingerprint(Json.encodeToString(feedback) + planned.joinToString { "${it.id}:${it.status}" } + Json.encodeToString(unresolved) + Json.encodeToString(pattern) + nextPlanned.joinToString { "${it.id}:${it.date}" })
             if (previous?.fingerprint == fingerprint) return@forEach
-            val baseline = previous?.baselineSeconds ?: planned.sumOf { it.durationSeconds }
+            val baseline = calendarBaseline ?: previous?.takeIf { it.calendarBaselineSeconds == null }?.baselineSeconds ?: planned.sumOf { it.durationSeconds }
             val evidenceSupportsIncrease = detailed.size >= settings.minimumDetailedReports &&
                 completed * 100 >= planned.size * settings.minimumCompletionPercent && withinEffort
             val eligible = evidenceSupportsIncrease && unresolved.isEmpty()
             val repeatedHardEffort = pattern.isNotEmpty()
             val canIncreaseNow = previous == null || previous.action == WeeklyAction.INCREASE || today.toString() == nextWeek
-            val increase = eligible && canIncreaseNow
+            val increase = eligible && canIncreaseNow && !calendarChanged
             val action = if (repeatedHardEffort) WeeklyAction.REDUCE else if (increase) WeeklyAction.INCREASE else WeeklyAction.MAINTAIN
             val target = if (repeatedHardEffort) baseline * (100 - settings.weeklyReductionPercent) / 100 else if (increase) (baseline.toLong() * (100 + settings.maximumIncreasePercent) / 100).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 else if (evidenceSupportsIncrease && previous != null) maxOf(baseline, previous.targetSeconds) else baseline
             val explanation = when {
                 repeatedHardEffort -> "Two of the last three comparable sessions felt harder than intended. This week's duration is 10% lower instead of progressing."
+                calendarChanged -> "The calendar changed. Existing future session duration is maintained; a changed session count is not used to justify an increase."
                 unresolved.isNotEmpty() -> "This week repeats because discomfort follow-up is unresolved."
                 detailed.size < settings.minimumDetailedReports -> "This week repeats because at least two complete distance, elapsed-time and effort reports are needed. Please add feedback."
                 completed * 100 < planned.size * settings.minimumCompletionPercent -> "This week repeats because fewer than 80% of scheduled sessions were completed. Skipped sessions do not become a backlog."
@@ -58,7 +68,8 @@ internal object WeeklyReviews {
                 eligible && !canIncreaseNow -> "New feedback is saved. Increases wait for the next Monday review."
                 else -> "The completed week and detailed feedback support at most 5% more duration, with the same pace and training frequency."
             }
-            val next = WeeklyReview(nextWeek, baseline, target, action, "$explanation Policy ${settings.version}.", (feedback + pattern).map { it.id }.distinct(), fingerprint, now)
+            val next = WeeklyReview(nextWeek, baseline, target, action, "$explanation Policy ${settings.version}.", (feedback + pattern).map { it.id }.distinct(), fingerprint, now,
+                calendarIds = nextIds, calendarBaselineSeconds = calendarBaseline)
             if (previous != null) { reviews.remove(previous); history += previous }
             reviews += next
         }

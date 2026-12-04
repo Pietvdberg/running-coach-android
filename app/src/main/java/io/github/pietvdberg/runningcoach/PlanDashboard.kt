@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 fun PlanDashboard(
     state: CoachState, today: LocalDate, policy: PolicySettings, onDetail: (PlanDetail) -> Unit,
     onEditGoal: () -> Unit, onEditProfile: () -> Unit,
-    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit, error: String?
+    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit, error: String?, onMove: (String) -> Unit
 ) {
     val detail = state.preferences.detail
     val listState = rememberLazyListState()
@@ -75,7 +75,7 @@ fun PlanDashboard(
                 }
                 item {
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    ReviewCards(state, policy, onDiscomfortAnswer, onContinue)
+                    ReviewCards(state, policy, today, onDiscomfortAnswer, onContinue)
                 }
                 item { Text(when (detail) { PlanDetail.DAY -> "Today · ${formatRunDate(today)}"; PlanDetail.WEEK -> "This week"; PlanDetail.ALL -> "All known training" }, style = MaterialTheme.typography.titleLarge) }
                 if (visible.isEmpty()) item {
@@ -83,6 +83,7 @@ fun PlanDashboard(
                 }
                 items(visible, key = { it.id }) { workout ->
                     WorkoutCard(workout, today)
+                    if (workout.blockId == state.block?.id && state.reports.none { it.workoutId == workout.id }) TextButton(onClick = { onMove(workout.id) }, modifier = Modifier.testTag("move-${workout.id}")) { Text("Move workout") }
                     if (LocalDate.parse(workout.date) <= today) TextButton(onClick = { onReport(workout.id) }) {
                         Text(if (state.reports.any { it.workoutId == workout.id }) "Edit run report" else "Report this run")
                     }

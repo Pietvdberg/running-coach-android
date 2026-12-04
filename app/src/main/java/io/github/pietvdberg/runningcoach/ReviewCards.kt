@@ -5,9 +5,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 
 @Composable
-fun ReviewCards(state: CoachState, policy: PolicySettings, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit) {
+fun ReviewCards(state: CoachState, policy: PolicySettings, today: LocalDate, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         state.weeklyReviews.lastOrNull()?.let { review ->
             Card(Modifier.fillMaxWidth()) {
@@ -18,12 +19,12 @@ fun ReviewCards(state: CoachState, policy: PolicySettings, onDiscomfortAnswer: (
             }
         }
         state.planningWarnings.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
-        state.blockAssessments.lastOrNull { it.blockId == state.block?.id }?.let { assessment ->
+        state.blockAssessments.lastOrNull { it.blockId == state.block?.id && today > LocalDate.parse(state.block!!.endDate) }?.let { assessment ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Block reassessment", style = MaterialTheme.typography.titleMedium)
                     Text(assessment.summary)
-                    Button(onClick = { onContinue(assessment.blockId) }) { Text("Continue at current level") }
+                    Button(onClick = { onContinue(assessment.blockId) }) { Text("Start next block") }
                 }
             }
         }

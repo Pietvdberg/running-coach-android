@@ -39,6 +39,7 @@ data class CoachState(
     val workouts: List<Workout> = emptyList(),
     val goalHistory: List<GoalRevision> = emptyList(),
     val blockHistory: List<TrainingBlock> = emptyList(),
+    val blockRevisions: List<BlockRevision> = emptyList(),
     val prescriptionHistory: List<PrescriptionRevision> = emptyList(),
     val reports: List<RunReport> = emptyList(),
     val reportHistory: List<ReportRevision> = emptyList(),
@@ -71,6 +72,29 @@ class TrainingCoach(
     fun now(): java.time.Instant = clock.instant()
     fun zone(): java.time.ZoneId = clock.zone
     fun policySettings(): PolicySettings = PolicySettings.current
+
+    @Synchronized fun requestMove(workoutId: String, targetDate: String): MoveResult {
+        val workout = state.workouts.find { it.id == workoutId } ?: return MoveResult(false, "Workout not found.")
+        if (workout.blockId != state.block?.id || state.reports.any { it.workoutId == workoutId } || workout.status == CompletionState.COMPLETED)
+            return MoveResult(false, "Reported or historical prescriptions stay in history. Edit the report's actual occurrence instead.")
+        val date = runCatching { LocalDate.parse(targetDate) }.getOrNull()
+            ?: return MoveResult(false, "Use YYYY-MM-DD for the requested date.")
+        val conflict = Rescheduling.conflict(workout, date, state, today())
+        if (conflict != null) return MoveResult(false, conflict, Rescheduling.alternatives(workout, date, state, today()))
+        if (targetDate == workout.date && workout.status == CompletionState.UNKNOWN) return MoveResult(true)
+        val now = clock.instant().toString()
+        val moved = workout.copy(date = date.toString(), status = CompletionState.UNKNOWN, revision = workout.revision + 1,
+            explanation = "Moved at your request after checking availability, full-session time and rest days.")
+        val block = state.block!!
+        val extended = block.copy(startDate = minOf(LocalDate.parse(block.startDate), date).toString(), endDate = maxOf(LocalDate.parse(block.endDate), date).toString())
+        val next = state.copy(workouts = state.workouts.map { if (it.id == workoutId) moved else it }.sortedBy { it.date },
+            adaptationBaselines = state.adaptationBaselines.map { if (it.id == workoutId) it.copy(date = date.toString(), status = CompletionState.UNKNOWN) else it },
+            effortResponses = state.effortResponses.map { if (it.baseline.id == workoutId) it.copy(baseline = it.baseline.copy(date = date.toString())) else it },
+            prescriptionHistory = state.prescriptionHistory + PrescriptionRevision(workout, now, moved.explanation!!),
+            block = extended, blockRevisions = state.blockRevisions + if (extended != block) listOf(BlockRevision(block, now, "Training window extended for a requested move.")) else emptyList(), updatedAt = now)
+        commitReviewed(next)
+        return MoveResult(true)
+    }
 
     @Synchronized fun markSkipped(workoutId: String) {
         require(state.workouts.any { it.id == workoutId }) { "Workout not found." }
@@ -140,6 +164,17 @@ class TrainingCoach(
         commitReviewed(reported)
         return changed
     }
+
+    @Synchronized fun setReminder(enabled: Boolean, localTime: String) {
+        val time = runCatching { java.time.LocalTime.parse(localTime.trim()) }.getOrNull()
+        require(time != null && time.second == 0 && time.nano == 0) { "Use a local reminder time in HH:mm (00:00–23:59)." }
+        val canonical = time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.ROOT))
+        val next = state.preferences.copy(remindersEnabled = enabled, reminderTime = canonical)
+        if (next == state.preferences) return
+        commit(state.copy(preferences = next, updatedAt = clock.instant().toString()))
+    }
+
+    @Synchronized fun desiredReminders(): List<ReminderIntent> = ReminderPlanning.from(state, clock)
 
     @Synchronized fun savePlanDetail(detail: PlanDetail) {
         if (state.preferences.detail == detail) return

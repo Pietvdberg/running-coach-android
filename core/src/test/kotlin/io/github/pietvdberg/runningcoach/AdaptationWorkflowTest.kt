@@ -267,4 +267,37 @@ class AdaptationWorkflowTest {
         assertEquals(beforeRepeat, coach.snapshot())
     }
 
+    @Test fun `exceptional effort wins for its session when the report also completes a hard effort pattern`() {
+        for (initialRpe in listOf(9, 7)) {
+        val (coach, _) = fixture("2026-12-13")
+        coach.saveReport(ReportInput("overlap-a", "0-2", "2026-12-08T09:00:00Z", 5.0, 2400, 6, context = EffortContext.EFFORT))
+        coach.saveReport(ReportInput("overlap-b", "0-4", "2026-12-10T09:00:00Z", 5.0, 2400, 4))
+        val input = ReportInput("overlap-c", "0-7", "2026-12-13T09:00:00Z", 5.0, 2400, initialRpe, context = EffortContext.EFFORT)
+        coach.saveReport(input)
+        if (initialRpe != 9) coach.saveReport(input.copy(rpe = 9))
+        val replacement = coach.snapshot().workouts.first { it.id == "1-4" }
+        assertEquals(WorkoutKind.EASY, replacement.kind)
+        assertEquals(1920, replacement.durationSeconds)
+        assertEquals(2160, coach.snapshot().workouts.first { it.id == "1-2" }.durationSeconds)
+        val before = coach.snapshot()
+        coach.reviewDue()
+        assertEquals(before, coach.snapshot())
+        }
+    }
+
+    @Test fun `resolving acute followup reveals the exceptional easy replacement`() {
+        val (coach, _) = fixture()
+        val input = ReportInput("acute-exceptional", "0-2", "2026-12-08T09:00:00Z", 5.0, 2400, 9,
+            discomfort = listOf(Discomfort("left knee", DiscomfortCourse.NEW, sharp = true)))
+        coach.saveReport(input)
+        coach.saveReport(input.copy(context = EffortContext.EFFORT))
+        assertTrue(coach.snapshot().workouts.first { it.id == "0-4" }.suspended)
+        coach.saveReport(input.copy(context = EffortContext.EFFORT,
+            discomfort = listOf(Discomfort("left knee", DiscomfortCourse.NEW, sharp = true, resolved = true))))
+        val replacement = coach.snapshot().workouts.first { it.id == "0-4" }
+        assertEquals(WorkoutKind.EASY, replacement.kind)
+        assertEquals(1920, replacement.durationSeconds)
+        assertFalse(replacement.suspended)
+    }
+
 }

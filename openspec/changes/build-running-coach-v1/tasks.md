@@ -47,7 +47,7 @@ Checkboxes record verified implementation progress. Planning artifact completion
 
 ## 5. Scheduling and local notifications
 
-- [ ] 5.1 Implement constraint-checked moves and explicit skips; verify identity preservation, conflict alternatives and absence of make-up backlog.
+- [x] 5.1 Implement constraint-checked moves and explicit skips; verify identity preservation, conflict alternatives and absence of make-up backlog.
 - [ ] 5.2 Implement configurable local reminder time, permission handling and workout navigation; verify denied permission leaves the app usable and tapping a permitted reminder opens the applicable workout.
 - [ ] 5.3 Reconcile reminders after every relevant plan/report/reschedule/goal change; verify obsolete reminders are cancelled and one current reminder remains per workout.
 - [ ] 5.4 Handle reboot, restart, clock/timezone changes and delayed execution using Android-supported scheduling; verify with platform integration checks and ensure past reminders are not replayed in bulk.

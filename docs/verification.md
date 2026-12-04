@@ -51,3 +51,9 @@ Verified numeric examples include the 5% aggregate cap (120 → 126 minutes), 80
 The reviewable mappings, rule version, operational definitions and remaining platform limitations are recorded in `training-policy.md`. Local background reminder scheduling, rescheduling and manual backup controls remain open; this checkpoint is not full-v1 readiness.
 
 A further minimum-structure regression was observed failing after several valid reductions: the failed fit could restore the larger original template. It now preserves the existing effective prescription, records a policy/evidence-linked explanation and displays a constraint warning with alternatives. Reprocessing the unchanged conflict is idempotent.
+
+## Review corrections and rescheduling — 4 December 2026
+
+The combined workflow classes pass **33 JVM scenarios**: 15 foundation/reporting, 15 adaptation and three scheduling workflows. Debug/test APK assembly and lint pass. New red/green regressions cover exceptional/pattern overlap, a pending reduction followed by corrected exceptional feedback, clearing acute suspension on replacement, stable workout identity through moves, rejected full-session/rest/deadline conflicts, and changed-calendar maintenance without altering unrelated future weeks. The fixed adaptive checkpoint also passed [fresh-checkout Android CI](https://github.com/Pietvdberg/running-coach-android/actions/runs/47248375856).
+
+Seven Android tests pass on Waydroid API 33. The rescheduling UI test rejects an unavailable Wednesday and accepts the offered Friday, preserving the workout ID and component instructions. Core-only reminder preference/intent planning additionally passes a focused persistence, timezone, move, completion and no-replay workflow; Android delivery/permission handling is still pending.

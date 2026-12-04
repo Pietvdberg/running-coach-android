@@ -13,7 +13,7 @@ import java.time.LocalDate
 
 @Composable
 fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
-    onReport: (String?, String?) -> Unit, onChange: () -> Unit) {
+    onReport: (String?, String?) -> Unit, onChange: () -> Unit, onMove: (String) -> Unit) {
     BackHandler(onBack = onClose)
     var error by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<String?>(null) }
@@ -76,6 +76,7 @@ fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
                         }
                         if (state.reports.none { it.workoutId == workout.id }) {
                             TextButton(onClick = { onReport(workout.id, null) }) { Text("Record completed run") }
+                            if (workout.blockId == state.block?.id) TextButton(onClick = { onMove(workout.id) }) { Text("Move workout") }
                         }
                         if (workout.status != CompletionState.SKIPPED && state.reports.none { it.workoutId == workout.id }) TextButton(onClick = {
                             error = runCatching { coach.markSkipped(workout.id); onChange() }.exceptionOrNull()?.message
