@@ -14,6 +14,8 @@ The debug APK is built under the app's build outputs. It is a private evaluation
 
 The primary test boundary is the application workflow API. Android integration checks supplement it for the persistence, notification and backup platform contracts.
 
+See [testing strategy and commands](testing.md) for Hilt fakes, JaCoCo reports, the device runner and reviewed screenshot baselines.
+
 ## Waydroid verification
 
 Use `waydroid status` to identify the running image's IP, then connect with `adb connect <waydroid-ip>:5555` and approve the Android debugging prompt. Install the debug app and Android-test APK with `adb install -r`, then run:

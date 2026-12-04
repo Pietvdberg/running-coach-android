@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /** Commits each complete workflow revision in one local database transaction. */
-class SQLiteStateStore(context: Context, name: String = "coach.db") :
+class SQLiteStateStore(context: Context, name: String? = "coach.db") :
     SQLiteOpenHelper(context.applicationContext, name, null, 1), StateStore {
 
     override fun onCreate(db: SQLiteDatabase) {

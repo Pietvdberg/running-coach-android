@@ -49,4 +49,32 @@ class DashboardWorkflowTest {
         assertEquals("2027-01-01", coach.dashboard().endDate)
     }
 
+    @Test fun `preserved prescriptions and declared intent classify runs independently of their actual speed`() {
+        val file = FileStateStore(Files.createTempDirectory("dashboard-intent").resolve("state.json"))
+        val start = Clock.fixed(Instant.parse("2026-12-07T12:00:00Z"), ZoneOffset.UTC)
+        val planner = TrainingCoach(file, start)
+        planner.saveGoal(Goal(GoalDistance.TEN_K, 2700))
+        planner.saveProfile(RunnerProfile(mapOf(2 to 45, 4 to 45, 7 to 90), 7, 20.0, listOf(Performance(5000, 1500))))
+        planner.generatePlan()
+        val coach = TrainingCoach(file, Clock.offset(start, Duration.ofDays(7)))
+        for (workout in coach.snapshot().workouts.take(3)) {
+            coach.saveReport(ReportInput(workout.id, workout.id, "${workout.date}T10:00:00Z", 5.0, 1800, 4, declaredType = RunType.FAST))
+        }
+        assertEquals(setOf(RunType.EASY, RunType.FARTLEK, RunType.LONG), coach.dashboard().points.map { it.type }.toSet())
+        assertTrue(coach.snapshot().reports.all { it.declaredType == null })
+        val easy = coach.snapshot().reports.first { it.runType == RunType.EASY }
+        coach.finishRunDraft(coach.openRunDraft(reportId = easy.id).copy(distance = "1", elapsed = "20"), false)
+        assertEquals(RunType.EASY, coach.dashboard().points.first { it.reportId == easy.id }.type)
+        coach.saveReport(ReportInput("slow-tempo", occurredAt = "2026-12-14T10:00:00Z", distanceKm = 5.0, elapsedSeconds = 3600, declaredType = RunType.FAST))
+        assertEquals(RunType.FAST, coach.dashboard().points.first { it.reportId == "slow-tempo" }.type)
+        assertFalse(coach.snapshot().reports.first { it.id == "slow-tempo" }.comparable)
+        val beginner = TrainingCoach(FileStateStore(Files.createTempDirectory("dashboard-walk").resolve("state.json")), start)
+        beginner.saveGoal(Goal(GoalDistance.FIVE_K, 1800))
+        beginner.saveProfile(RunnerProfile(mapOf(2 to 45, 4 to 45, 7 to 60), 7))
+        beginner.generatePlan()
+        val walk = beginner.snapshot().workouts.first()
+        beginner.saveReport(ReportInput("walk", walk.id, "2026-12-07T10:00:00Z", 2.0, 1200))
+        assertEquals(RunType.WALK_RUN, beginner.dashboard().points.single().type)
+    }
+
 }

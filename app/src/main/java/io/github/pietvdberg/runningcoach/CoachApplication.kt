@@ -15,7 +15,8 @@ open class CoachApplication : Application() {
     val testEnvironment: TestEnvironment by lazy { TestEnvironment(this, databaseName.removeSuffix(".db")) }
     val clock: Clock by lazy { createClock() }
     val scheduler: WorkoutReminderScheduler by lazy { WorkoutReminderScheduler(this, clock, reminderNamespace) }
-    val coach: TrainingCoach by lazy { TrainingCoach(SQLiteStateStore(this, databaseName), clock, scheduler) }
+    val stateStore: StateStore by lazy { SQLiteStateStore(this, databaseName) }
+    open val coach: TrainingCoach by lazy { TrainingCoach(stateStore, clock, scheduler) }
 }
 
 private class DeviceClock : Clock() {
