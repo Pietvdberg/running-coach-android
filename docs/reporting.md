@@ -1,0 +1,13 @@
+# Reporting semantics
+
+A report records actual whole-session distance and elapsed duration, including warm-up, recovery intervals and cooldown. These are optional and remain unknown when omitted. Completion alone supplies no actual pace, distance or effort. Planned intervals are assumed followed unless the runner specifies a deviation; the assumption supplies no measured splits.
+
+Overall RPE is the runner's effort for the entire session on a consistent 1–10 scale: 1–2 very easy, 3–4 easy, 5–6 moderate/hard, 7–8 very hard, 9–10 near-maximal/maximal. Enter it shortly after finishing. Occurrence time, first entry time and edit time are distinct. Edits retain the previous report and its original prescribed workout.
+
+Achievement needs recorded actual distance at least as long as the goal, and actual whole-session elapsed time no greater than the target. A half marathon means exactly 21.0975 km. The app offers confirmation; only the runner's acknowledgement records achievement. Corrections that invalidate the evidence revoke that claim and retain its history. No shorter-run extrapolation or planned interval pace establishes achievement.
+
+Only synthetic report values belong in this repository. Exported real reports remain private.
+
+Flags retain affected area, new/recurring/worsening course, sharp/activity-limiting characteristics and resolution state. Session context distinguishes effort itself, conditions, illness, lack of time and changed workouts. Unexpected effort is not comparable for automatic adjustment until the runner confirms that it reflects effort while following the plan. Unscheduled runs have no invented expected RPE. Skipping keeps the workout identity and any prior report without adding future make-up sessions.
+
+The reporting increment stores this evidence; adaptation is implemented and verified separately. No automatic changes are claimed by the report screen alone.

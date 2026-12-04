@@ -13,23 +13,23 @@ Checkboxes record verified implementation progress. Planning artifact completion
 ## 2. Bounded Zoned integration and initial planning
 
 - [x] 2.1 Pin a Zoned source revision and select the required beginner/5 km/10 km/half-marathon catalogue; verify provenance, license notices and attribution identify the imported code/data separately.
-- [ ] 2.2 Adapt the required generator/pace logic behind the workflow boundary; verify representative synthetic source-conformance fixtures and record deliberate differences.
-- [ ] 2.3 Implement unknown-baseline walk/run planning without a required race date; verify no-baseline/no-deadline onboarding produces a beginner block rather than a continuous-running assumption.
-- [ ] 2.4 Enforce available days, long-run preference, full-session limits and explicit training spacing; verify fitting schedules and explained alternatives for conflicts.
-- [ ] 2.5 Display the provisional block window and current-fitness prescriptions; verify target finishing pace is not imposed on every workout and block end is not labelled achievement prediction.
-- [ ] 2.6 Add goal editing and future-only plan regeneration; verify completed prescriptions, reports and goal revisions remain available.
-- [ ] 2.7 Document source integration limits and supported configurations; verify links and examples match the implemented workflows.
+- [x] 2.2 Adapt the required generator/pace logic behind the workflow boundary; verify representative synthetic source-conformance fixtures and record deliberate differences.
+- [x] 2.3 Implement unknown-baseline walk/run planning without a required race date; verify no-baseline/no-deadline onboarding produces a beginner block rather than a continuous-running assumption.
+- [x] 2.4 Enforce available days, long-run preference, full-session limits and explicit training spacing; verify fitting schedules and explained alternatives for conflicts.
+- [x] 2.5 Display the provisional block window and current-fitness prescriptions; verify target finishing pace is not imposed on every workout and block end is not labelled achievement prediction.
+- [x] 2.6 Add goal editing and future-only plan regeneration; verify completed prescriptions, reports and goal revisions remain available.
+- [x] 2.7 Document source integration limits and supported configurations; verify links and examples match the implemented workflows.
 
 ## 3. Daily experience and manual reporting
 
-- [ ] 3.1 Implement day-detail default, week detail and all-known-workouts detail; verify persisted switching and training-day-only markers for the following two weeks in limited modes.
+- [x] 3.1 Implement day-detail default, week detail and all-known-workouts detail; verify persisted switching and training-day-only markers for the following two weeks in limited modes.
 - [ ] 3.2 Render complete workout structure and expected effort with rule explanations; verify changed prescriptions replace obsolete instructions on screen.
-- [ ] 3.3 Implement completed/skipped/unknown states and optional distance, whole-session elapsed duration and RPE; verify past unreported sessions remain unknown and completion-only reports fabricate no values.
-- [ ] 3.4 Explain the overall 1–10 RPE scale and whole-session totals in reporting; verify input bounds and retain occurrence, original entry and edit timestamps.
-- [ ] 3.5 Add interval-followed assumptions, deviations and unfinished-session context; verify changed sessions are not automatically treated as comparable evidence.
-- [ ] 3.6 Add discomfort area/course/acute flags and short follow-up/resolution state; verify unrelated areas remain distinct and flags persist through restart.
+- [x] 3.3 Implement completed/skipped/unknown states and optional distance, whole-session elapsed duration and RPE; verify past unreported sessions remain unknown and completion-only reports fabricate no values.
+- [x] 3.4 Explain the overall 1–10 RPE scale and whole-session totals in reporting; verify input bounds and retain occurrence, original entry and edit timestamps.
+- [x] 3.5 Add interval-followed assumptions, deviations and unfinished-session context; verify changed sessions are not automatically treated as comparable evidence.
+- [x] 3.6 Add discomfort area/course/acute flags and short follow-up/resolution state; verify unrelated areas remain distinct and flags persist through restart.
 - [ ] 3.7 Add manual unscheduled reports, report edits and measured achievement confirmation; verify qualifying performance, missing measurements and corrected achievement evidence through workflow scenarios.
-- [ ] 3.8 Document report meanings and assumptions; verify examples use elapsed whole-session totals without inferred interval split measurements.
+- [x] 3.8 Document report meanings and assumptions; verify examples use elapsed whole-session totals without inferred interval split measurements.
 
 ## 4. Explainable adaptation policy
 

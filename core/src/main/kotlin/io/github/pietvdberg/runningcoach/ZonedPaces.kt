@@ -25,6 +25,12 @@ internal object ZonedPaces {
     // Zoned's default when a separate runner difficulty is not supplied.
     private const val ENDURANCE_INDEX = 6.5
 
+    fun goalDemand(goal: Goal, current: TrainingPaces): Double {
+        val minutes = goal.targetSeconds / 60.0
+        val km = goal.distance.millimetres / 1_000_000.0
+        return (km / (minutes / 60) / sustainableFraction(minutes)) / current.estimatedVma
+    }
+
     fun fromPerformance(performance: Performance): TrainingPaces {
         val minutes = performance.elapsedSeconds / 60.0
         val km = performance.distanceMetres / 1000.0

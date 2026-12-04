@@ -1,6 +1,7 @@
 package io.github.pietvdberg.runningcoach
 
 import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +23,15 @@ fun CoachScreen(coach: TrainingCoach) {
     var state by remember { mutableStateOf(coach.snapshot()) }
     var editing by rememberSaveable { mutableStateOf(state.goal == null) }
     var editingProfile by rememberSaveable { mutableStateOf(state.profile == null) }
+    var planningError by rememberSaveable { mutableStateOf<String?>(null) }
+    var history by rememberSaveable { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
+    var reportWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
+    var reportId by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = state.block != null && (editing || editingProfile)) {
+        editing = false
+        editingProfile = false
+    }
     val palette = lightColorScheme(
         primary = Color(0xFF176B4B), onPrimary = Color.White,
         background = Color(0xFFF6F7F1), surface = Color(0xFFF6F7F1),
@@ -29,6 +39,23 @@ fun CoachScreen(coach: TrainingCoach) {
     )
     MaterialTheme(colorScheme = palette) {
         Surface(Modifier.fillMaxSize()) {
+            if (reporting) {
+                ReportScreen(coach, reportWorkoutId, reportId, onClose = { reporting = false }, onSaved = {
+                    state = coach.snapshot(); reporting = false; history = true
+                })
+            } else if (history) {
+                HistoryScreen(coach, state, onClose = { history = false }, onReport = { workoutId, existingId ->
+                    reportWorkoutId = workoutId; reportId = existingId; reporting = true
+                }, onChange = { state = coach.snapshot() })
+            } else if (state.block != null && !editing && !editingProfile) {
+                PlanDashboard(state, coach.today(), onDetail = {
+                    coach.savePlanDetail(it)
+                    state = coach.snapshot()
+                }, onEditGoal = { editing = true }, onEditProfile = { editingProfile = true },
+                    onHistory = { history = true }, onReport = { workoutId ->
+                        reportWorkoutId = workoutId; reportId = state.reports.find { it.workoutId == workoutId }?.id; reporting = true
+                    })
+            } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().safeDrawingPadding()
@@ -74,9 +101,17 @@ fun CoachScreen(coach: TrainingCoach) {
                                 OutlinedButton(onClick = { editingProfile = true }) { Text("Edit training preferences") }
                             }
                         }
+                        planningError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        Button(onClick = {
+                            planningError = runCatching {
+                                coach.generatePlan()
+                                state = coach.snapshot()
+                            }.exceptionOrNull()?.message
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Create my training block") }
                     }
                 }
                 Text("Your data stays on this phone.", style = MaterialTheme.typography.bodySmall)
+            }
             }
             }
         }
@@ -150,7 +185,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
     }, modifier = Modifier.fillMaxWidth()) { Text("Save training preferences") }
 }
 
-private fun parsePerformance(value: String): Int {
+fun parsePerformance(value: String): Int {
     val parts = value.split(':')
     val seconds = if (parts.size == 2) {
         val mins = parts[0].toLongOrNull() ?: error("Use minutes or mm:ss for a finishing time.")

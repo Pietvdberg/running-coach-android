@@ -13,13 +13,13 @@ interface StateStore {
 
 /** Local JVM persistence adapter; Android uses its own transactional adapter. */
 class FileStateStore(private val path: Path) : StateStore {
-    override fun read(): String? = if (Files.exists(path)) Files.readString(path) else null
+    override fun read(): String? = if (Files.exists(path)) String(Files.readAllBytes(path), Charsets.UTF_8) else null
 
     override fun write(value: String) {
         Files.createDirectories(path.toAbsolutePath().parent)
         val temporary = Files.createTempFile(path.toAbsolutePath().parent, "coach-", ".tmp")
         try {
-            Files.writeString(temporary, value)
+            Files.write(temporary, value.toByteArray(Charsets.UTF_8))
             try {
                 Files.move(temporary, path, ATOMIC_MOVE, REPLACE_EXISTING)
             } catch (_: AtomicMoveNotSupportedException) {

@@ -2,7 +2,7 @@
 
 An offline Android running coach for goals at **5 km, 10 km, and half marathon**. Plans begin with Zoned training material and adapt to the runner's availability, reported performance, overall session RPE, and contextual feedback.
 
-**Project state:** implementation has started. The first native Android increment supports goal entry, training availability, optional baseline performances and transactional on-device persistence. Its debug APK installs and launches in Waydroid. Plan generation, adaptation, reporting, reminders and manual backups remain tracked implementation work; this is not yet a complete training coach.
+**Project state:** implementation has started. The native prototype supports goals, availability, optional baselines, Zoned-based initial blocks, complete workout instructions, persisted Day/Week/All detail and on-device storage. Optional run reports, contextual flags, edit history and measured achievement confirmation are also available. Four isolated Android tests pass in Waydroid. Adaptation, rescheduling, reminders and manual backups remain tracked implementation work; this is not yet a complete training coach.
 
 ## Product
 
@@ -39,7 +39,7 @@ The initial change is a plan for the whole v1, ordered in increments. Begin with
 
 ## Training sources
 
-[Zoned](https://github.com/alarboulletmarin/zoned) is the selected training foundation. Its code is MIT-licensed; its workout/plan data is CC BY 4.0 with attribution. The selected workout subset and notices are pinned, and the native pace model matches the source reference fixture. See [integration details](docs/zoned-integration.md); plan generation is still in progress.
+[Zoned](https://github.com/alarboulletmarin/zoned) is the selected training foundation. Its code is MIT-licensed; its workout/plan data is CC BY 4.0 with attribution. The selected workout subset and notices are pinned, and the native pace model matches the source reference fixture. See [integration details](docs/zoned-integration.md) for native recipe selection and deliberate source differences.
 
 The app's adaptation thresholds are provisional prototype rules, not validated coaching thresholds. A block completion date is not a predicted goal-achievement date. See the specification for the complete policy.
 
