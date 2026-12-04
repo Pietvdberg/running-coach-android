@@ -12,7 +12,12 @@ internal object ZonedPlanner {
         val weeklyBudget = if (paces != null) profile.weeklyKm?.let {
             it * (paces.easy.fasterMinutesPerKm + paces.easy.slowerMinutesPerKm) / 2 * 60
         } else null
-        val introductory = paces == null || (weeklyBudget != null && weeklyBudget < 75 * 60)
+        val introductory = paces == null || profile.weeklyKm == null || (weeklyBudget != null && weeklyBudget < 75 * 60)
+        val introductoryReason = when {
+            paces == null -> "No performance baseline is known."
+            profile.weeklyKm == null -> "Current weekly volume is unknown; your measured performance is retained."
+            else -> "Current weekly volume is below the introductory threshold."
+        }
         val defaultWeeks = if (introductory) 8 else when (goal.distance) {
             GoalDistance.FIVE_K -> 10
             GoalDistance.TEN_K -> 12
@@ -39,7 +44,7 @@ internal object ZonedPlanner {
                 sourceId = "REC-002", title = "Walk / run introduction",
                 segments = ZonedCatalogue.introductorySegments(minOf(Int.MAX_VALUE.toLong(), profile.availableMinutes.getValue(day).toLong() * 60).toInt()),
                 kind = WorkoutKind.WALK_RUN, expectedRpeMin = PolicySettings.current.expectedRpe["REC-002"]?.first(), expectedRpeMax = PolicySettings.current.expectedRpe["REC-002"]?.last(),
-                explanation = "Beginner pathway: no performance baseline is assumed. Expected effort is a provisional prototype setting.")
+                explanation = "Beginner pathway: $introductoryReason Expected effort is a provisional prototype setting.")
         } }
         return block to workouts
     }

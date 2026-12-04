@@ -12,7 +12,8 @@ import kotlinx.serialization.json.Json
     val weekStart: String, val baselineSeconds: Int, val targetSeconds: Int,
     val action: WeeklyAction, val explanation: String, val evidenceIds: List<String>,
     val fingerprint: String, val reviewedAt: String, val policyVersion: String = "prototype-1",
-    val calendarIds: List<String> = emptyList(), val calendarBaselineSeconds: Int? = null
+    val calendarIds: List<String> = emptyList(), val calendarBaselineSeconds: Int? = null,
+    val reviewedSchedule: List<Workout> = emptyList()
 )
 
 internal object WeeklyReviews {
@@ -22,9 +23,26 @@ internal object WeeklyReviews {
         val weeks = state.workouts.groupBy { LocalDate.parse(it.date).weekStart() }.toSortedMap()
         val reviews = state.weeklyReviews.toMutableList()
         val history = state.weeklyReviewHistory.toMutableList()
-        weeks.filterKeys { it < currentWeek }.forEach { (previousWeek, planned) ->
+        // Past moves/withdrawals cannot erase a missed assignment, including in older data
+        // that predates persisted review schedules. Changes before the scheduled day are
+        // deliberate changes to the still-upcoming schedule, so are not restored here.
+        val historicalAssignments = state.prescriptionHistory.sortedBy { Instant.parse(it.changedAt) }.filter {
+            LocalDate.parse(it.previous.date) < Instant.parse(it.changedAt).atZone(zone).toLocalDate()
+        }.map { it.previous }
+        val reviewWeeks = (weeks.keys + historicalAssignments.map { LocalDate.parse(it.date).weekStart() } +
+            reviews.map { LocalDate.parse(it.weekStart).minusWeeks(1) }).filter { it < currentWeek }.distinct().sorted()
+        val currentById = state.workouts.associateBy { it.id }
+        reviewWeeks.forEach { previousWeek ->
             val nextWeek = previousWeek.plusWeeks(1).toString()
             val previous = reviews.find { it.weekStart == nextWeek }
+            val planned = previous?.reviewedSchedule?.takeIf { it.isNotEmpty() } ?: run {
+                val assignments = weeks[previousWeek].orEmpty().associateBy { it.id }.toMutableMap()
+                historicalAssignments.filter { LocalDate.parse(it.date).weekStart() == previousWeek }.forEach {
+                    assignments.putIfAbsent(it.id, it)
+                }
+                assignments.values.sortedBy { it.date }
+            }
+            if (planned.isEmpty()) return@forEach
             val nextPlanned = weeks[LocalDate.parse(nextWeek)].orEmpty()
             val nextIds = nextPlanned.map { it.id }.sorted()
             val calendarChanged = nextPlanned.size != planned.size
@@ -38,7 +56,7 @@ internal object WeeklyReviews {
                 it.workoutId in ids && Instant.parse(it.occurredAt).atZone(zone).toLocalDate().weekStart() == previousWeek
             }
             val detailed = feedback.filter { it.distanceKm != null && it.elapsedSeconds != null && it.rpe != null && it.comparable }
-            val completed = planned.count { it.status == CompletionState.COMPLETED && feedback.any { r -> r.workoutId == it.id } }
+            val completed = planned.count { currentById[it.id]?.status == CompletionState.COMPLETED && feedback.any { r -> r.workoutId == it.id } }
             val unresolved = state.reports.filter {
                 it.discomfort.any { flag -> !flag.resolved }
             }
@@ -46,8 +64,8 @@ internal object WeeklyReviews {
                 Instant.parse(it.occurredAt).atZone(zone).toLocalDate() < LocalDate.parse(nextWeek)
             }).takeIf { it.isNotEmpty() && Instant.parse(it.last().occurredAt).atZone(zone).toLocalDate().weekStart() == previousWeek } ?: emptyList()
             val withinEffort = feedback.filter { it.rpe != null }.all { it.comparable && !it.unfinished && it.rpe!! <= it.prescribedWorkout!!.expectedRpeMax!! }
-            val fingerprint = fingerprint(Json.encodeToString(feedback) + planned.joinToString { "${it.id}:${it.status}" } + Json.encodeToString(unresolved) + Json.encodeToString(pattern) + nextPlanned.joinToString { "${it.id}:${it.date}" })
-            if (previous?.fingerprint == fingerprint) return@forEach
+            val fingerprint = fingerprint(Json.encodeToString(feedback) + planned.joinToString { "${it.id}:${currentById[it.id]?.status ?: CompletionState.UNKNOWN}" } + Json.encodeToString(unresolved) + Json.encodeToString(pattern) + nextPlanned.joinToString { "${it.id}:${it.date}" })
+            if (previous?.fingerprint == fingerprint && previous.reviewedSchedule.isNotEmpty()) return@forEach
             val baseline = calendarBaseline ?: previous?.takeIf { it.calendarBaselineSeconds == null }?.baselineSeconds ?: planned.sumOf { it.durationSeconds }
             val evidenceSupportsIncrease = detailed.size >= settings.minimumDetailedReports &&
                 completed * 100 >= planned.size * settings.minimumCompletionPercent && withinEffort
@@ -69,7 +87,7 @@ internal object WeeklyReviews {
                 else -> "The completed week and detailed feedback support at most 5% more duration, with the same pace and training frequency."
             }
             val next = WeeklyReview(nextWeek, baseline, target, action, "$explanation Policy ${settings.version}.", (feedback + pattern).map { it.id }.distinct(), fingerprint, now,
-                calendarIds = nextIds, calendarBaselineSeconds = calendarBaseline)
+                calendarIds = nextIds, calendarBaselineSeconds = calendarBaseline, reviewedSchedule = planned)
             if (previous != null) { reviews.remove(previous); history += previous }
             reviews += next
         }

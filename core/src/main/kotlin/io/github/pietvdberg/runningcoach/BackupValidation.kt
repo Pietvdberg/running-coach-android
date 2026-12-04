@@ -75,6 +75,13 @@ internal object BackupValidation {
         require(state.discomfortProposals.map { it.id }.distinct().size == state.discomfortProposals.size) { "Duplicate follow-up identities." }
         state.discomfortProposals.forEach { identity(it.id); evidence(it.evidenceIds); require(it.area.isNotBlank() && it.evidenceIds.size >= PolicySettings.current.recurrenceCount && it.baselineSeconds > 0) { "Invalid discomfort follow-up." }; monday(it.weekStart); timestamp(it.createdAt); it.answers.forEach { answer -> timestamp(answer.enteredAt) }; policy(it.policyVersion) }
         (state.weeklyReviews + state.weeklyReviewHistory).forEach { monday(it.weekStart); timestamp(it.reviewedAt); policy(it.policyVersion); fingerprint(it.fingerprint); evidence(it.evidenceIds); require(it.baselineSeconds > 0 && it.targetSeconds > 0 && (it.calendarBaselineSeconds == null || it.calendarBaselineSeconds > 0)) { "Invalid weekly duration baseline." } }
+        (state.weeklyReviews + state.weeklyReviewHistory).forEach { review ->
+            require(review.reviewedSchedule.map { it.id }.distinct().size == review.reviewedSchedule.size) { "Duplicate historical schedule assignments in backup." }
+            review.reviewedSchedule.forEach {
+                workout(it)
+                require(it.blockId in blockIds && date(it.date).weekStart().plusWeeks(1).toString() == review.weekStart) { "Invalid historical review schedule in backup." }
+            }
+        }
         require(state.weeklyReviews.map { it.weekStart }.distinct().size == state.weeklyReviews.size) { "Duplicate active weekly reviews." }
         state.blockAssessments.forEach { require(it.blockId in blockIds) { "Assessment refers to missing block." }; evidence(it.evidenceIds); timestamp(it.assessedAt); policy(it.policyVersion); fingerprint(it.fingerprint) }
         state.achievements.forEach { achievement ->

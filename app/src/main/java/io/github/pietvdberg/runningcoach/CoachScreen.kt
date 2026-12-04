@@ -185,7 +185,7 @@ private fun ProfileForm(profile: RunnerProfile?, save: (RunnerProfile) -> Unit) 
     }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     Text("Starting level", style = MaterialTheme.typography.titleLarge)
-    Text("Your current level sets the starting workload. Add a recent finishing time below, or leave times blank for a beginner walk/run plan. These are current performances, not your goal times.")
+    Text("Your current level sets the starting workload. Add a recent finishing time and current weekly distance. If either is unknown, the plan starts with walk/run training. These are current performances, not your goal times.")
     OutlinedTextField(
         weekly, { weekly = it }, label = { Text("Current weekly distance in km (optional)") },
         supportingText = { Text("Leave blank if unknown. Enter 0 if you currently don't run.") },
