@@ -11,13 +11,13 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
 @Composable
-fun MoveDialog(coach: TrainingCoach, workoutId: String, onClose: () -> Unit, onChanged: () -> Unit) {
+fun MoveDialog(coach: TrainingCoach, workoutId: String, onClose: () -> Unit) {
     val workout = coach.snapshot().workouts.find { it.id == workoutId }
     var date by rememberSaveable(workoutId) { mutableStateOf(workout?.date?.let { maxOf(LocalDate.parse(it), coach.today()).toString() } ?: coach.today().toString()) }
     var result by remember { mutableStateOf<MoveResult?>(null) }
     fun move(target: String) {
         result = coach.requestMove(workoutId, target)
-        if (result!!.accepted) { onChanged(); onClose() }
+        if (result!!.accepted) { onClose() }
     }
     AlertDialog(onDismissRequest = onClose, title = { Text("Move workout") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {

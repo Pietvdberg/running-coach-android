@@ -48,26 +48,26 @@ Checkboxes record verified implementation progress. Planning artifact completion
 ## 5. Scheduling and local notifications
 
 - [x] 5.1 Implement constraint-checked moves and explicit skips; verify identity preservation, conflict alternatives and absence of make-up backlog.
-- [ ] 5.2 Implement configurable local reminder time, permission handling and workout navigation; verify denied permission leaves the app usable and tapping a permitted reminder opens the applicable workout.
-- [ ] 5.3 Reconcile reminders after every relevant plan/report/reschedule/goal change; verify obsolete reminders are cancelled and one current reminder remains per workout.
-- [ ] 5.4 Handle reboot, restart, clock/timezone changes and delayed execution using Android-supported scheduling; verify with platform integration checks and ensure past reminders are not replayed in bulk.
-- [ ] 5.5 Document exact/approximate timing and device limitations; verify the displayed reminder status reflects permission and scheduling conditions on the target device/emulator.
+- [x] 5.2 Implement configurable local reminder time, permission handling and workout navigation; verify denied permission leaves the app usable and tapping a permitted reminder opens the applicable workout.
+- [x] 5.3 Reconcile reminders after every relevant plan/report/reschedule/goal change; verify obsolete reminders are cancelled and one current reminder remains per workout.
+- [x] 5.4 Handle reboot, restart, clock/timezone changes and delayed execution using Android-supported scheduling; verify with platform integration checks and ensure past reminders are not replayed in bulk.
+- [x] 5.5 Document exact/approximate timing and device limitations; verify the displayed reminder status reflects permission and scheduling conditions on the target device/emulator.
 
 ## 6. Backup, import and data controls
 
-- [ ] 6.1 Disable automatic cloud backup and incompatible automatic device transfer; verify packaged manifest/rules exclude runner data and that the app makes no runtime uploads.
-- [ ] 6.2 Implement explicit versioned manual export; verify exported synthetic state includes precise distances, history, missing values, preferences, follow-ups and policy/source provenance.
-- [ ] 6.3 Implement whole-file validation, replacement confirmation and atomic import; verify malformed/incompatible input leaves data and reminders unchanged and valid round trips preserve complete state.
-- [ ] 6.4 Rebuild reminder intentions after valid import with recoverable reconciliation; verify stale alarm identifiers are discarded and no past-reminder flood occurs.
-- [ ] 6.5 Implement confirmed delete-all and return to onboarding; verify local state and reminders are removed and the UI accurately distinguishes external exported copies.
-- [ ] 6.6 Document backup compatibility, replacement semantics and recovery; verify the documented steps work using synthetic backups.
+- [x] 6.1 Disable automatic cloud backup and incompatible automatic device transfer; verify packaged manifest/rules exclude runner data and that the app makes no runtime uploads.
+- [x] 6.2 Implement explicit versioned manual export; verify exported synthetic state includes precise distances, history, missing values, preferences, follow-ups and policy/source provenance.
+- [x] 6.3 Implement whole-file validation, replacement confirmation and atomic import; verify malformed/incompatible input leaves data and reminders unchanged and valid round trips preserve complete state.
+- [x] 6.4 Rebuild reminder intentions after valid import with recoverable reconciliation; verify stale alarm identifiers are discarded and no past-reminder flood occurs.
+- [x] 6.5 Implement confirmed delete-all and return to onboarding; verify local state and reminders are removed and the UI accurately distinguishes external exported copies.
+- [x] 6.6 Document backup compatibility, replacement semantics and recovery; verify the documented steps work using synthetic backups.
 
 ## 7. End-to-end verification and private APK readiness
 
-- [ ] 7.1 Exercise the full synthetic runner journey from goal setup through generated block, reports, adaptation, rescheduling, achievement and backup; verify the integrated behaviour matches all five capability specifications.
-- [ ] 7.2 Verify offline restart, interrupted/retried operations and catch-up reviews across workflows; confirm no duplicate records, compounded load changes or obsolete reminders.
-- [ ] 7.3 Verify the APK installs and supports the agreed flows on the selected Android API levels and test phone when available; record actual device/version evidence without committing personal data.
-- [ ] 7.4 Prepare private APK build/signing instructions with stable application identity; verify reproducible build steps and keep signing credentials outside Git. Actual delivery/release is a separate explicit action.
+- [x] 7.1 Exercise the full synthetic runner journey from goal setup through generated block, reports, adaptation, rescheduling, achievement and backup; verify the integrated behaviour matches all five capability specifications.
+- [x] 7.2 Verify offline restart, interrupted/retried operations and catch-up reviews across workflows; confirm no duplicate records, compounded load changes or obsolete reminders.
+- [x] 7.3 Verify the APK installs and supports the agreed flows on the selected Android API levels and test phone when available; record actual device/version evidence without committing personal data.
+- [x] 7.4 Prepare private APK build/signing instructions with stable application identity; verify reproducible build steps and keep signing credentials outside Git. Actual delivery/release is a separate explicit action.
 - [ ] 7.5 Update README, verification evidence and GitHub issue state to reflect what actually works; verify no unchecked task is reported as implemented and run OpenSpec strict validation before handoff.
 
 ## Workflow follow-up

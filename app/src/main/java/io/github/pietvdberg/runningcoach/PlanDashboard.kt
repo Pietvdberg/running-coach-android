@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 fun PlanDashboard(
     state: CoachState, today: LocalDate, policy: PolicySettings, onDetail: (PlanDetail) -> Unit,
     onEditGoal: () -> Unit, onEditProfile: () -> Unit,
-    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit, error: String?, onMove: (String) -> Unit
+    onHistory: () -> Unit, onReport: (String) -> Unit, onDiscomfortAnswer: (String, Boolean) -> Unit, onContinue: (String) -> Unit, error: String?, onMove: (String) -> Unit, onSettings: () -> Unit, notice: String?
 ) {
     val detail = state.preferences.detail
     val listState = rememberLazyListState()
@@ -55,7 +55,10 @@ fun PlanDashboard(
                 TextButton(onClick = onEditGoal) { Text("Edit goal") }
                 TextButton(onClick = onEditProfile) { Text("Training preferences") }
             }
-            TextButton(onClick = onHistory) { Text("History / log run") }
+            Row {
+                TextButton(onClick = onHistory) { Text("History / log run") }
+                TextButton(onClick = onSettings) { Text("Settings and data") }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlanDetail.entries.forEach { mode ->
                     FilterChip(selected = detail == mode, onClick = { onDetail(mode) }, label = {
@@ -64,6 +67,7 @@ fun PlanDashboard(
                 }
             }
             LazyColumn(Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+                if (notice != null) item { Text(notice, color = MaterialTheme.colorScheme.primary) }
                 item {
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -105,7 +109,7 @@ fun PlanDashboard(
 }
 
 @Composable
-private fun WorkoutCard(workout: Workout, today: LocalDate) {
+internal fun WorkoutCard(workout: Workout, today: LocalDate) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(formatRunDate(LocalDate.parse(workout.date)), style = MaterialTheme.typography.labelLarge)
@@ -132,5 +136,5 @@ private fun WorkoutCard(workout: Workout, today: LocalDate) {
     }
 }
 
-fun formatRunTime(seconds: Int): String = "%d:%02d".format(Locale.ENGLISH, seconds / 60, seconds % 60)
+fun formatRunTime(seconds: Int): String = ReminderPlanning.duration(seconds)
 fun formatRunDate(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH))

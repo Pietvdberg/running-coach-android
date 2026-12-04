@@ -1,31 +1,39 @@
 package io.github.pietvdberg.runningcoach
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
-    private lateinit var store: SQLiteStateStore
     private var resumeGeneration by mutableIntStateOf(0)
+    private var requestedWorkout by mutableStateOf<String?>(null)
+    private var requestGeneration by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        store = SQLiteStateStore(this)
-        val coach = TrainingCoach(store)
+        consumeWorkoutIntent(intent)
+        val app = application as CoachApplication
         setContent {
-            CoachScreen(coach, resumeGeneration)
+            val calendarEvent by app.calendarEvents.collectAsState()
+            CoachScreen(app.coach, resumeGeneration + calendarEvent, requestedWorkout, requestGeneration) { requestedWorkout = null }
         }
     }
-
-    override fun onResume() {
-        super.onResume()
-        resumeGeneration++
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        consumeWorkoutIntent(intent)
     }
-
-    override fun onDestroy() {
-        store.close()
-        super.onDestroy()
+    private fun consumeWorkoutIntent(intent: Intent?) {
+        intent?.getStringExtra(WorkoutReminderScheduler.EXTRA_WORKOUT)?.let {
+            requestedWorkout = it
+            requestGeneration++
+            intent.removeExtra(WorkoutReminderScheduler.EXTRA_WORKOUT)
+        }
     }
+    override fun onResume() { super.onResume(); resumeGeneration++ }
 }

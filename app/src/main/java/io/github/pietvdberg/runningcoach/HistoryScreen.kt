@@ -13,14 +13,14 @@ import java.time.LocalDate
 
 @Composable
 fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
-    onReport: (String?, String?) -> Unit, onChange: () -> Unit, onMove: (String) -> Unit) {
+    onReport: (String?, String?) -> Unit, onMove: (String) -> Unit) {
     BackHandler(onBack = onClose)
     var error by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<String?>(null) }
     if (confirm != null) AlertDialog(onDismissRequest = { confirm = null }, title = { Text("Confirm this performance meets your goal?") },
         text = { Text("Check that your recorded actual distance and total elapsed time cover the goal. The app has not inferred splits or excluded warm-up/recovery time.") },
         confirmButton = { TextButton(onClick = {
-            error = runCatching { coach.confirmAchievement(confirm!!); onChange() }.exceptionOrNull()?.message
+            error = runCatching { coach.confirmAchievement(confirm!!) }.exceptionOrNull()?.message
             confirm = null
         }) { Text("I confirm") } }, dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } })
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -79,7 +79,7 @@ fun HistoryScreen(coach: TrainingCoach, state: CoachState, onClose: () -> Unit,
                             if (workout.blockId == state.block?.id) TextButton(onClick = { onMove(workout.id) }) { Text("Move workout") }
                         }
                         if (workout.status != CompletionState.SKIPPED && state.reports.none { it.workoutId == workout.id }) TextButton(onClick = {
-                            error = runCatching { coach.markSkipped(workout.id); onChange() }.exceptionOrNull()?.message
+                            error = runCatching { coach.markSkipped(workout.id) }.exceptionOrNull()?.message
                         }) { Text("Mark skipped") }
                     }
                 }

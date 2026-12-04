@@ -19,11 +19,16 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
-    var state by remember { mutableStateOf(coach.snapshot()) }
+fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutId: String? = null,
+    requestVersion: Int = 0, onRequestConsumed: () -> Unit = {}) {
+    val state by coach.states.collectAsState()
+    var dataGeneration by rememberSaveable { mutableIntStateOf(0) }
+    var dataNotice by rememberSaveable { mutableStateOf<String?>(null) }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var selectedWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(coach, refreshVersion) {
         coach.reviewDue()
-        state = coach.snapshot()
+        coach.reconcileReminders()
     }
     var editing by rememberSaveable { mutableStateOf(state.goal == null) }
     var editingProfile by rememberSaveable { mutableStateOf(state.profile == null) }
@@ -37,34 +42,51 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
         editing = false
         editingProfile = false
     }
+    LaunchedEffect(requestedWorkoutId, requestVersion) {
+        if (requestedWorkoutId != null) {
+            selectedWorkoutId = requestedWorkoutId; settings = false; history = false; reporting = false
+            editing = false; editingProfile = false; movingWorkoutId = null
+            onRequestConsumed()
+        }
+    }
     val palette = lightColorScheme(
         primary = Color(0xFF176B4B), onPrimary = Color.White,
         background = Color(0xFFF6F7F1), surface = Color(0xFFF6F7F1),
         secondaryContainer = Color(0xFFDCEBDD)
     )
     MaterialTheme(colorScheme = palette) {
-        movingWorkoutId?.let { id -> MoveDialog(coach, id, onClose = { movingWorkoutId = null }, onChanged = { state = coach.snapshot() }) }
+        movingWorkoutId?.let { id -> MoveDialog(coach, id, onClose = { movingWorkoutId = null }) }
         Surface(Modifier.fillMaxSize()) {
-            if (reporting) {
+            if (settings) {
+                SettingsScreen(coach, state, refreshVersion, onClose = { settings = false }, onDataReplaced = { notice ->
+                    dataGeneration++; dataNotice = notice; settings = false; history = false; reporting = false
+                    selectedWorkoutId = null; movingWorkoutId = null; reportId = null; reportWorkoutId = null; planningError = null
+                    editing = coach.snapshot().goal == null; editingProfile = coach.snapshot().profile == null
+                })
+            } else if (reporting) {
                 ReportScreen(coach, reportWorkoutId, reportId, onClose = { reporting = false }, onSaved = {
-                    state = coach.snapshot(); reporting = false; history = true
+                    reporting = false; history = true
                 })
             } else if (history) {
                 HistoryScreen(coach, state, onClose = { history = false }, onReport = { workoutId, existingId ->
                     reportWorkoutId = workoutId; reportId = existingId; reporting = true
-                }, onChange = { state = coach.snapshot() }, onMove = { movingWorkoutId = it })
+                }, onMove = { movingWorkoutId = it })
+            } else if (selectedWorkoutId != null) {
+                WorkoutDetailScreen(state, selectedWorkoutId!!, coach.today(), onClose = { selectedWorkoutId = null }, onReport = { id ->
+                    reportWorkoutId = id; reportId = state.reports.find { it.workoutId == id }?.id; reporting = true
+                }, onMove = { movingWorkoutId = it })
             } else if (state.block != null && !editing && !editingProfile) {
                 PlanDashboard(state, coach.today(), coach.policySettings(), onDetail = {
                     coach.savePlanDetail(it)
-                    state = coach.snapshot()
+
                 }, onEditGoal = { editing = true }, onEditProfile = { editingProfile = true },
                     onHistory = { history = true }, onReport = { workoutId ->
                         reportWorkoutId = workoutId; reportId = state.reports.find { it.workoutId == workoutId }?.id; reporting = true
                     }, onDiscomfortAnswer = { id, accept ->
-                        coach.respondToDiscomfort(id, accept); state = coach.snapshot()
+                        coach.respondToDiscomfort(id, accept)
                     }, onContinue = { id ->
-                        planningError = runCatching { coach.continueBlock(id); state = coach.snapshot() }.exceptionOrNull()?.message
-                    }, error = planningError, onMove = { movingWorkoutId = it })
+                        planningError = runCatching { coach.continueBlock(id) }.exceptionOrNull()?.message
+                    }, error = planningError, onMove = { movingWorkoutId = it }, onSettings = { settings = true }, notice = dataNotice)
             } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -75,11 +97,15 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
                 Text("RUNNING COACH", style = MaterialTheme.typography.labelLarge, color = palette.primary)
                 Text("A goal worth\nrunning toward.", style = MaterialTheme.typography.headlineLarge)
                 Text("A plan that fits your days. Feedback that shapes your next run.")
-                if (editing) {
+                dataNotice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+                TextButton(onClick = { settings = true }) { Text("Settings and data") }
+                if (editing || state.goal == null) {
+                    key(dataGeneration, state.goal?.toString()) {
                     GoalForm(state.goal) { goal ->
                         coach.saveGoal(goal)
-                        state = coach.snapshot()
+
                         editing = false
+                    }
                     }
                 } else {
                     val goal = state.goal!!
@@ -95,11 +121,13 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
                     }
                 }
                 if (!editing && state.goal != null) {
-                    if (editingProfile) {
+                    if (editingProfile || state.profile == null) {
+                        key(dataGeneration, state.profile?.toString()) {
                         ProfileForm(state.profile) { profile ->
                             coach.saveProfile(profile)
-                            state = coach.snapshot()
+
                             editingProfile = false
+                        }
                         }
                     } else {
                         Card {
@@ -115,7 +143,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0) {
                         Button(onClick = {
                             planningError = runCatching {
                                 coach.generatePlan()
-                                state = coach.snapshot()
+
                             }.exceptionOrNull()?.message
                         }, modifier = Modifier.fillMaxWidth()) { Text("Create my training block") }
                     }

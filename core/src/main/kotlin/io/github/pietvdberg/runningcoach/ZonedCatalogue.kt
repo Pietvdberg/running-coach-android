@@ -10,6 +10,7 @@ internal object ZonedCatalogue {
         }
         Json.parseToJsonElement(stream.bufferedReader().use { it.readText() }).jsonObject
     }
+    val ids: Set<String> get() = data.getValue("templates").jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content }.toSet()
     val revision: String get() = data.getValue("sourceCommit").jsonPrimitive.content
 
     fun template(id: String): JsonObject = data.getValue("templates").jsonArray

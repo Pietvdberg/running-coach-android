@@ -2,6 +2,8 @@ package io.github.pietvdberg.runningcoach
 
 import java.time.Clock
 import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -67,7 +69,20 @@ class TrainingCoach(
 ) {
     private var state = store.read()?.let { Json.decodeFromString<CoachState>(it) } ?: CoachState()
 
+    private val published = MutableStateFlow(state)
+    val states = published.asStateFlow()
+    private var reminderFailure: String? = null
+
     @Synchronized fun snapshot(): CoachState = state
+    @Synchronized fun reminderProblem(): String? = reminderFailure
+    @Synchronized fun reconcileReminders(): Boolean = try {
+        reminders.reconcile(state)
+        reminderFailure = null
+        true
+    } catch (failure: Exception) {
+        reminderFailure = failure.message ?: "Reminder reconciliation needs retry."
+        false
+    }
     fun today(): LocalDate = LocalDate.now(clock)
     fun now(): java.time.Instant = clock.instant()
     fun zone(): java.time.ZoneId = clock.zone
@@ -163,6 +178,22 @@ class TrainingCoach(
             workouts = state.workouts.map { if (it.id == input.workoutId) it.copy(status = CompletionState.COMPLETED) else it }, updatedAt = now)
         commitReviewed(reported)
         return changed
+    }
+
+    fun maxBackupBytes(): Int = ManualBackups.MAX_BYTES
+    @Synchronized fun deleteAllData(confirmed: Boolean) {
+        require(confirmed) { "Confirm deletion of all local app data first. Exported files remain outside this app." }
+        val empty = CoachState()
+        if (state == empty) reconcileReminders() else commit(empty)
+    }
+
+    @Synchronized fun exportBackup(): String = ManualBackups.export(state, clock.instant().toString())
+    @Synchronized fun inspectBackup(raw: String): BackupPreview = ManualBackups.preview(raw, today())
+    @Synchronized fun importBackup(raw: String, approvedFingerprint: String) {
+        val imported = ManualBackups.decode(raw, today()).state
+        require(ManualBackups.fingerprint(raw) == approvedFingerprint) { "Confirm replacement using the inspected backup file." }
+        val reviewed = TrainingPolicy.review(imported, today(), clock.instant().toString(), clock.zone)
+        if (reviewed == state) reconcileReminders() else commit(reviewed)
     }
 
     @Synchronized fun setReminder(enabled: Boolean, localTime: String) {
@@ -291,6 +322,7 @@ class TrainingCoach(
     private fun commit(next: CoachState) {
         store.write(Json.encodeToString(next))
         state = next
-        reminders.reconcile(next)
+        published.value = next
+        reconcileReminders()
     }
 }
