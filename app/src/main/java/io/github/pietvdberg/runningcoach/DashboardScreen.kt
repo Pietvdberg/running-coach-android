@@ -78,7 +78,7 @@ fun DashboardScreen(coach: TrainingCoach, state: CoachState, onReport: (String) 
             } }
         } else item {
             PacePlot(data.points, onSelect = { selected = it })
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RpeLabel(1); RpeLabel(10); RpeLabel(null)
             }
             TextButton(onClick = { showRuns = !showRuns }) { Text(if (showRuns) "Hide plotted runs" else "View plotted runs (${data.points.size})") }

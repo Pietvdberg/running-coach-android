@@ -86,7 +86,7 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
                 supportingText = { Text("Optional · elapsed time, not moving time") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Overall effort (RPE)", style = MaterialTheme.typography.titleMedium)
                         Text(draft.rpe?.let { "$it / 10" } ?: "Not rated", color = MaterialTheme.colorScheme.primary)
                     }
@@ -142,18 +142,23 @@ fun ReportScreen(coach: TrainingCoach, workoutId: String?, reportId: String?, on
         }
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { discard = true }) { Text("Discard") }
+            TextButton(onClick = { error = null; discard = true }) { Text("Discard") }
             Button(onClick = { finish(false) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Text(if (draft.originalReport == null) "Save completed run" else "Save report changes")
             }
         }
     }
     if (discard) AlertDialog(onDismissRequest = { discard = false }, title = { Text("Discard this draft?") },
-        text = { Text("This leaves without automatic completion. An existing saved report remains unchanged.") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("This leaves without automatic completion. An existing saved report remains unchanged.")
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        } },
         confirmButton = { TextButton(onClick = {
-            coach.discardRunDraft(draft.id); discard = false
-            val result = LogSaveResult(false, message = "Draft discarded.")
-            if (onExited != null) onExited(result) else onClose()
+            error = runCatching {
+                coach.discardRunDraft(draft); discard = false
+                val result = LogSaveResult(false, message = "Draft discarded.")
+                if (onExited != null) onExited(result) else onClose()
+            }.exceptionOrNull()?.let { "Draft could not be discarded. ${it.message.orEmpty()} Try again or keep editing." }
         }) { Text("Discard draft") } }, dismissButton = { TextButton(onClick = { discard = false }) { Text("Keep editing") } })
 }
 

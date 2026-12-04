@@ -13,7 +13,8 @@ class RunLoggingWorkflowTest {
         val untouched = coach.openRunDraft()
         assertFalse(coach.finishRunDraft(untouched, automatic = true).completed)
         assertTrue(coach.snapshot().reports.isEmpty())
-        val draft = untouched.copy(distance = "5", elapsed = "12:")
+        assertTrue(coach.snapshot().runDrafts.isEmpty())
+        val draft = coach.openRunDraft().copy(distance = "5", elapsed = "12:")
         coach.saveRunDraft(draft)
         assertEquals(draft, TrainingCoach(file, clock).openRunDraft())
         assertFalse(coach.finishRunDraft(draft, automatic = true).completed)
@@ -33,6 +34,9 @@ class RunLoggingWorkflowTest {
         assertTrue(coach.finishRunDraft(blank, automatic = false).completed)
         assertEquals(2, coach.snapshot().reports.size)
         assertNull(coach.snapshot().reports.last().distanceKm)
+        coach.finishRunDraft(coach.openRunDraft(reportId = blank.id), automatic = true)
+        assertTrue(coach.snapshot().runDrafts.isEmpty())
+        assertTrue(coach.snapshot().reportHistory.isEmpty())
     }
     @Test fun `post-run checkins preserve evidence and grouped confirmation resolves only its displayed targets`() {
         val file = store(); val coach = TrainingCoach(file, clock)
@@ -67,7 +71,7 @@ class RunLoggingWorkflowTest {
     @Test fun `closed editor sessions cannot resurrect discarded or saved drafts`() {
         val coach = TrainingCoach(store(), clock)
         val discarded = coach.openRunDraft().copy(distance = "5")
-        coach.discardRunDraft(discarded.id)
+        coach.discardRunDraft(discarded)
         coach.saveRunDraft(discarded)
         assertTrue(coach.snapshot().runDrafts.isEmpty())
         assertFalse(coach.finishRunDraft(discarded, automatic = true).completed)
@@ -100,6 +104,7 @@ class RunLoggingWorkflowTest {
         coach.saveRunDraft(draft)
         val before = coach.snapshot()
         fail = true
+        assertThrows(IllegalStateException::class.java) { coach.discardRunDraft(draft) }
         assertThrows(IllegalStateException::class.java) { coach.finishRunDraft(draft, false) }
         assertEquals(before, coach.snapshot())
         assertEquals(draft, coach.openRunDraft())

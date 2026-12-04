@@ -20,12 +20,18 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.launch
 
+private enum class Destination(val title: String, val menuLabel: String? = null) {
+    TRAINING("Training", "Training"), SETUP("Set up your plan"), DASHBOARD("Dashboard", "Dashboard"),
+    HISTORY("Run history", "Run history"), PREFERENCES("Goal & training", "Goal & training"),
+    GOAL("Goal & training"), PROFILE("Goal & training"), SETTINGS("Settings", "Settings"), LOG("Log run"), WORKOUT("Your workout")
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutId: String? = null,
     requestVersion: Int = 0, testEnvironment: Boolean = false, onOpenTest: (() -> Unit)? = null, onRequestConsumed: () -> Unit = {}) {
     val state by coach.states.collectAsState()
-    var route by rememberSaveable { mutableStateOf(if (state.block == null) "setup" else "training") }
+    var route by rememberSaveable { mutableStateOf(if (state.block == null) Destination.SETUP else Destination.TRAINING) }
     var dataGeneration by rememberSaveable { mutableIntStateOf(0) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -37,22 +43,22 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
     var latestDraft by remember { mutableStateOf<RunDraft?>(null) }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    fun trainingRoute() = if (coach.snapshot().block == null) "setup" else "training"
+    fun trainingRoute() = if (coach.snapshot().block == null) Destination.SETUP else Destination.TRAINING
     fun openLog(link: String?, existing: String? = null) {
         workoutId = link; reportId = existing
-        latestDraft = coach.openRunDraft(link, existing); route = "log"; error = null
+        latestDraft = coach.openRunDraft(link, existing); route = Destination.LOG; error = null
     }
     fun leaveLog(result: LogSaveResult) {
         notice = result.message; focusReportId = result.reportId
         latestDraft = null; route = trainingRoute(); error = null
     }
-    fun navigate(destination: String) {
+    fun navigate(destination: Destination) {
         error = runCatching {
-            if (route == "log") latestDraft?.let { draft ->
+            if (route == Destination.LOG) latestDraft?.let { draft ->
                 val result = coach.finishRunDraft(draft, automatic = true)
                 notice = result.message; focusReportId = result.reportId; latestDraft = null
             }
-            route = if (destination == "training") trainingRoute() else destination
+            route = if (destination == Destination.TRAINING) trainingRoute() else destination
         }.exceptionOrNull()?.message
         scope.launch { drawer.close() }
     }
@@ -61,29 +67,26 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
         if (requestedWorkoutId != null) {
             val checkpoint = runCatching { latestDraft?.let { coach.saveRunDraft(it) } }
             if (checkpoint.isFailure) { error = checkpoint.exceptionOrNull()?.message; onRequestConsumed(); return@LaunchedEffect }
-            latestDraft = null; workoutId = requestedWorkoutId; route = "workout"
+            latestDraft = null; workoutId = requestedWorkoutId; route = Destination.WORKOUT
             onRequestConsumed()
         }
     }
-    BackHandler(enabled = route !in listOf("training", "setup", "log") && !drawer.isOpen) { route = trainingRoute() }
+    BackHandler(enabled = route !in listOf(Destination.TRAINING, Destination.SETUP, Destination.LOG) && !drawer.isOpen) { route = trainingRoute() }
     CoachTheme(state.preferences.theme) {
         ModalNavigationDrawer(drawerState = drawer, drawerContent = {
             ModalDrawerSheet {
                 Text("RUNNING COACH", Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge)
-                listOf("training" to "Training", "dashboard" to "Dashboard", "history" to "Run history",
-                    "preferences" to "Goal & training", "settings" to "Settings").forEach { (key, label) ->
-                    NavigationDrawerItem(label = { Text(label) }, selected = route == key || key == "training" && route == "setup",
-                        onClick = { navigate(key) }, modifier = Modifier.padding(horizontal = 12.dp))
+                Destination.entries.filter { it.menuLabel != null }.forEach { destination ->
+                    val selected = route == destination || destination == Destination.TRAINING && route == Destination.SETUP ||
+                        destination == Destination.PREFERENCES && route in listOf(Destination.GOAL, Destination.PROFILE)
+                    NavigationDrawerItem(label = { Text(destination.menuLabel!!) }, selected = selected,
+                        onClick = { navigate(destination) }, modifier = Modifier.padding(horizontal = 12.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Text(if (testEnvironment) "TEST runner · separate data" else "Offline · data stays on this phone", Modifier.padding(24.dp), style = MaterialTheme.typography.bodySmall)
             }
         }) {
-            Scaffold(topBar = { TopAppBar(title = { Text(when (route) {
-                "dashboard" -> "Dashboard"; "history" -> "Run history"; "settings" -> "Settings";
-                "preferences", "goal", "profile" -> "Goal & training"; "log" -> "Log run";
-                "workout" -> "Your workout"; "setup" -> "Set up your plan"; else -> "Training"
-            }) }, navigationIcon = {
+            Scaffold(topBar = { TopAppBar(title = { Text(route.title) }, navigationIcon = {
                 IconButton(onClick = { scope.launch { drawer.open() } }, modifier = Modifier.semantics { contentDescription = "Open menu" }) { Text("☰", style = MaterialTheme.typography.headlineSmall) }
             }) }) { padding ->
                 Surface(Modifier.fillMaxSize().padding(padding)) {
@@ -93,31 +96,31 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
                         Box(Modifier.weight(1f)) {
                             key(dataGeneration) {
                                 when (route) {
-                                    "settings" -> SettingsScreen(coach, state, refreshVersion, testEnvironment, onOpenTest,
+                                    Destination.SETTINGS -> SettingsScreen(coach, state, refreshVersion, testEnvironment, onOpenTest,
                                         onClose = { route = trainingRoute() }, onDataReplaced = {
                                             dataGeneration++; notice = it; latestDraft = null; workoutId = null; reportId = null; focusReportId = null
                                             route = trainingRoute(); reviewOpen = false
                                         })
-                                    "dashboard" -> DashboardScreen(coach, state, onReport = { id ->
+                                    Destination.DASHBOARD -> DashboardScreen(coach, state, onReport = { id ->
                                         val r = coach.snapshot().reports.firstOrNull { it.id == id }
                                         if (r != null) openLog(r.workoutId, r.id)
-                                    }, onLog = { openLog(null) }, onHistory = { route = "history" })
-                                    "history" -> HistoryScreen(coach, state, onClose = { route = trainingRoute() },
+                                    }, onLog = { openLog(null) }, onHistory = { route = Destination.HISTORY })
+                                    Destination.HISTORY -> HistoryScreen(coach, state, onClose = { route = trainingRoute() },
                                         onReport = { link, id -> openLog(link, id) }, onMove = { moving = it })
-                                    "log" -> ReportScreen(coach, workoutId, reportId,
+                                    Destination.LOG -> ReportScreen(coach, workoutId, reportId,
                                         onClose = { route = trainingRoute(); latestDraft = null }, onSaved = { route = trainingRoute() },
                                         onDraftChange = { latestDraft = it }, onExited = ::leaveLog)
-                                    "workout" -> WorkoutDetailScreen(state, workoutId.orEmpty(), coach.today(), onClose = { route = trainingRoute() },
+                                    Destination.WORKOUT -> WorkoutDetailScreen(state, workoutId.orEmpty(), coach.today(), onClose = { route = trainingRoute() },
                                         onReport = { id -> openLog(id, id?.let { link -> state.reports.find { it.workoutId == link }?.id }) }, onMove = { moving = it })
-                                    "preferences" -> PreferencesOverview(state, onGoal = { route = "goal" }, onProfile = { route = "profile" })
-                                    "goal" -> EditorFrame("Your goal", onBack = { route = "preferences" }) {
-                                        key(state.goal) { GoalForm(state.goal) { coach.saveGoal(it); route = "preferences" } }
+                                    Destination.PREFERENCES -> PreferencesOverview(state, onGoal = { route = Destination.GOAL }, onProfile = { route = Destination.PROFILE })
+                                    Destination.GOAL -> EditorFrame("Your goal", onBack = { route = Destination.PREFERENCES }) {
+                                        key(state.goal) { GoalForm(state.goal) { coach.saveGoal(it); route = Destination.PREFERENCES } }
                                     }
-                                    "profile" -> EditorFrame("Training preferences", onBack = { route = "preferences" }) {
-                                        key(state.profile) { ProfileForm(state.profile) { coach.saveProfile(it); route = "preferences" } }
+                                    Destination.PROFILE -> EditorFrame("Training preferences", onBack = { route = Destination.PREFERENCES }) {
+                                        key(state.profile) { ProfileForm(state.profile) { coach.saveProfile(it); route = Destination.PREFERENCES } }
                                     }
-                                    "setup" -> SetupFlow(coach, state, notice, onCreated = { route = "training" })
-                                    else -> if (state.block == null) SetupFlow(coach, state, notice, onCreated = { route = "training" }) else
+                                    Destination.SETUP -> SetupFlow(coach, state, notice, onCreated = { route = Destination.TRAINING })
+                                    Destination.TRAINING -> if (state.block == null) SetupFlow(coach, state, notice, onCreated = { route = Destination.TRAINING }) else
                                         PlanDashboard(state, coach.today(), notice, focusReportId,
                                             onLog = { id -> openLog(id, id?.let { link -> state.reports.find { it.workoutId == link }?.id }) },
                                             onEditReport = { r -> openLog(r.workoutId, r.id) }, onMove = { moving = it },
@@ -134,7 +137,7 @@ fun CoachScreen(coach: TrainingCoach, refreshVersion: Int = 0, requestedWorkoutI
         }
         BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
         moving?.let { id -> MoveDialog(coach, id, onClose = { moving = null }) }
-        if (route != "log") DiscomfortDialogs(coach, state, reviewOpen, onClose = { reviewOpen = false })
+        if (route != Destination.LOG) DiscomfortDialogs(coach, state, reviewOpen, onClose = { reviewOpen = false })
     }
 }
 
@@ -290,7 +293,7 @@ private fun GoalForm(goal: Goal?, saveLabel: String = "Save running goal", save:
     var deadline by rememberSaveable { mutableStateOf(goal?.deadline.orEmpty()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     Text("Choose your distance", style = MaterialTheme.typography.titleMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalDistance.entries.forEach { option ->
             FilterChip(selected = distance == option, onClick = { distance = option }, label = { Text(option.label) })
         }

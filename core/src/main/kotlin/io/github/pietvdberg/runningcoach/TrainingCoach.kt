@@ -178,11 +178,11 @@ class TrainingCoach(
         if (next != state) commit(next)
     }
 
-    @Synchronized fun discardRunDraft(id: String) {
-        closedDraftSessions.addAll(openedDraftSessions[id].orEmpty())
-        closedDraftSessions.addAll(state.runDrafts.filter { it.id == id }.map { it.sessionId })
-        val next = state.copy(runDrafts = state.runDrafts.filterNot { it.id == id })
+    @Synchronized fun discardRunDraft(draft: RunDraft) {
+        val sessions = openedDraftSessions[draft.id].orEmpty() + state.runDrafts.filter { it.id == draft.id }.map { it.sessionId } + draft.sessionId
+        val next = state.copy(runDrafts = state.runDrafts.filterNot { it.id == draft.id })
         if (next != state) commit(next)
+        closedDraftSessions.addAll(sessions)
     }
 
     @Synchronized fun finishRunDraft(draft: RunDraft, automatic: Boolean): LogSaveResult {
@@ -190,12 +190,16 @@ class TrainingCoach(
         if (recorded != null && (draft.originalReport == null || draft.sessionId in closedDraftSessions))
             return LogSaveResult(true, recorded.id, "Run saved.")
         if (draft.sessionId in closedDraftSessions) return LogSaveResult(false, message = "Draft discarded.")
+        if (automatic && RunLogging.isUntouched(draft)) {
+            discardRunDraft(draft)
+            return LogSaveResult(false, message = "No changes.")
+        }
         val result = runCatching {
             val existing = state.reports.find { it.id == draft.id }
             require(draft.originalReport == null || existing == draft.originalReport) { "This report changed after the draft was opened. Discard the draft and reopen the current report." }
             val input = RunLogging.input(draft, clock.zone)
-            if (automatic) require(input.distanceKm != null) { "Add actual distance to record this run automatically." }
             val (next, report) = ReportChanges.apply(state, input, clock.instant().toString())
+            if (automatic && next != state) require(input.distanceKm != null) { "Add actual distance to record this run automatically." }
             require(draft.originalReport != null || existing == null || next == state) { "This run was already recorded. Open its current report to edit it." }
             FollowUps.afterReport(state, next, report, clock.instant().toString()).copy(runDrafts = next.runDrafts.filterNot { it.id == draft.id }) to report
         }

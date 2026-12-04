@@ -10,7 +10,8 @@ import kotlin.math.roundToInt
     val id: String = UUID.randomUUID().toString(), val workoutId: String? = null,
     val date: String, val time: String, val distance: String = "", val elapsed: String = "", val rpe: Int? = null,
     val deviation: String = "", val unfinished: Boolean = false, val context: EffortContext = EffortContext.UNANSWERED,
-    val discomfort: List<Discomfort> = emptyList(), val originalReport: RunReport? = null, val declaredType: RunType? = null, val sessionId: String = UUID.randomUUID().toString()
+    val discomfort: List<Discomfort> = emptyList(), val originalReport: RunReport? = null, val declaredType: RunType? = null, val sessionId: String = UUID.randomUUID().toString(),
+    val openedDate: String = date, val openedTime: String = time
 )
 data class LogSaveResult(val completed: Boolean, val reportId: String? = null, val message: String)
 
@@ -29,6 +30,10 @@ internal object RunLogging {
             deviation = report?.deviation.orEmpty(), unfinished = report?.unfinished ?: false,
             context = report?.context ?: EffortContext.UNANSWERED, discomfort = report?.discomfort.orEmpty(), originalReport = report, declaredType = report?.declaredType)
     }
+    fun isUntouched(draft: RunDraft): Boolean = draft.originalReport == null && draft.date == draft.openedDate && draft.time == draft.openedTime &&
+        draft.distance.isBlank() && draft.elapsed.isBlank() && draft.rpe == null && draft.deviation.isBlank() && !draft.unfinished &&
+        draft.context == EffortContext.UNANSWERED && draft.discomfort.isEmpty() && draft.declaredType == null
+
     fun checkpoint(state: CoachState, draft: RunDraft): CoachState {
         require(draft.id.isNotBlank()) { "A draft needs an identity." }
         require(draft.workoutId == null || state.workouts.any { it.id == draft.workoutId }) { "Draft workout is no longer available." }

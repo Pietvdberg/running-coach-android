@@ -2,8 +2,13 @@ package io.github.pietvdberg.runningcoach
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.SemanticsActions
@@ -37,6 +42,10 @@ class UxExperienceTest {
         seed(coach)
         compose.setContent { CoachScreen(coach) }
         compose.onNodeWithText("Log an unscheduled run").performClick()
+        compose.onNodeWithText("Back").performScrollTo().performClick()
+        assertTrue(coach.snapshot().reports.isEmpty())
+        assertTrue(coach.snapshot().runDrafts.isEmpty())
+        compose.onNodeWithText("Log an unscheduled run").performClick()
         compose.onNodeWithText("Not rated").assertExists()
         compose.onNodeWithText("Actual whole-session distance (km)").performTextInput("5")
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
@@ -54,6 +63,15 @@ class UxExperienceTest {
         compose.onNodeWithText("Save report changes").performClick()
         assertEquals(1, coach.snapshot().reports.size)
         assertTrue(coach.snapshot().runDrafts.isEmpty())
+        compose.onNodeWithText("Log an unscheduled run").performClick()
+        compose.onNodeWithText("Actual whole-session distance (km)").performTextInput("3")
+        compose.onNodeWithText("Discard").performClick()
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithText("Discard").performClick()
+        compose.onNodeWithText("Discard draft").performClick()
+        compose.waitForIdle()
+        assertEquals(1, coach.snapshot().reports.size)
+        assertTrue(coach.snapshot().runDrafts.isEmpty())
     }
     @Test fun dashboardUsesActualsAndExposesUnratedPointDetailsAndThemesAtLargeText() = fixture("ux-dashboard-test.db") { coach ->
         seed(coach)
@@ -61,7 +79,11 @@ class UxExperienceTest {
         coach.saveReport(ReportInput("fartlek", occurredAt = "2026-12-07T10:00:00Z", distanceKm = 5.0, elapsedSeconds = 1500, rpe = 4, declaredType = RunType.FARTLEK))
         compose.setContent {
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, 1.6f)) { CoachScreen(coach) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.width(360.dp).fillMaxHeight().testTag("phone-preview")) {
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, 1.6f)) { CoachScreen(coach) }
+                }
+            }
         }
         compose.destination("Settings")
         compose.onNodeWithText("Dark").performScrollTo().performClick()
@@ -70,7 +92,8 @@ class UxExperienceTest {
         compose.onNodeWithText("4:30 / km").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("15.0 km").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("View plotted runs (2)").performScrollTo().performClick()
-        compose.onAllNodesWithText("No RPE recorded").onLast().performScrollTo().assertIsDisplayed().performClick()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("2026-12-06 · Long"))
+        compose.onNodeWithText("2026-12-06 · Long").assertIsDisplayed().performClick()
         compose.onNodeWithText("Whole-session average pace: 6:00 / km").assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("All run types").performScrollTo().performClick()
@@ -110,7 +133,8 @@ class UxExperienceTest {
     private fun screenshot(name: String) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         java.io.File(context.getExternalFilesDir(null), name).outputStream().use {
-            compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+            val phone = compose.onAllNodesWithTag("phone-preview").fetchSemanticsNodes().isNotEmpty()
+            (if (phone) compose.onNodeWithTag("phone-preview") else compose.onRoot()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 }
